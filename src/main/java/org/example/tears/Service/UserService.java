@@ -91,6 +91,36 @@ public class UserService {
                         )
                 )
                         : "";
+        String fullNameAr =
+                user.getFullNameAr() != null
+                        ? user.getFullNameAr().trim()
+                        : "";
+
+        String[] partsAr =
+                fullNameAr.split("\\s+");
+
+        String firstNameAr =
+                partsAr.length > 0
+                        ? partsAr[0]
+                        : "";
+
+        String middleNameAr =
+                partsAr.length > 1
+                        ? partsAr[1]
+                        : "";
+
+        String lastNameAr =
+                partsAr.length > 2
+                        ? String.join(
+                        " ",
+                        Arrays.copyOfRange(
+                                partsAr,
+                                2,
+                                partsAr.length
+                        )
+                )
+                        : "";
+
 
         // ================= Support Statistics =================
 
@@ -124,6 +154,11 @@ public class UserService {
                 "lastName",
                 lastName
         );
+
+        data.put("firstNameAr", firstNameAr);
+        data.put("middleNameAr", middleNameAr);
+        data.put("lastNameAr", lastNameAr);
+
 
         data.put(
                 "email",
