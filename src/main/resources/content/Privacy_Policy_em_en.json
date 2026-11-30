@@ -1,0 +1,116 @@
+{
+  "version": "1.0",
+  "updated_at": "2026-06-30T00:00:00Z",
+  "title": "Privacy and Usage Policy for Tears Employees App",
+  "intro": "Welcome to the Tears Employees App. This application has been developed for use exclusively by authorized Tears employees, representatives, and technicians. By using the application, you agree to comply with this policy.",
+  "sections": [
+    {
+      "id": "1",
+      "title": "Information We Collect",
+      "items": [
+        { "text": "The application may collect the following information:", "type": "plain" },
+        { "text": "Job title and account details.", "type": "bullet" },
+        { "text": "Work-related mobile number and email address.", "type": "bullet" },
+        { "text": "Geographic location during working hours or while fulfilling orders.", "type": "bullet" },
+        { "text": "Vehicle, order, and customer service data.", "type": "bullet" },
+        { "text": "Application usage logs and activities performed within it.", "type": "bullet" },
+        { "text": "Device information used for security and verification purposes.", "type": "bullet" }
+      ]
+    },
+    {
+      "id": "2",
+      "title": "How We Use Information",
+      "items": [
+        { "text": "The information is used to:", "type": "plain" },
+        { "text": "Manage and fulfill orders.", "type": "bullet" },
+        { "text": "Communicate with customers and employees.", "type": "bullet" },
+        { "text": "Improve service quality.", "type": "bullet" },
+        { "text": "Protect the platform from misuse or fraud.", "type": "bullet" },
+        { "text": "Verify operational performance.", "type": "bullet" },
+        { "text": "Comply with applicable regulations and laws.", "type": "bullet" }
+      ]
+    },
+    {
+      "id": "3",
+      "title": "Data Confidentiality",
+      "items": [
+        { "text": "The employee is committed to maintaining the confidentiality of all information accessed through the application, including:", "type": "plain" },
+        { "text": "Customer data.", "type": "bullet" },
+        { "text": "Phone numbers.", "type": "bullet" },
+        { "text": "Addresses and locations.", "type": "bullet" },
+        { "text": "Vehicle data.", "type": "bullet" },
+        { "text": "Order details and pricing.", "type": "bullet" },
+        { "text": "Any operational or commercial information belonging to Tears.", "type": "bullet" }
+      ]
+    },
+    {
+      "id": "4",
+      "title": "Prohibition of Photography, Recording, and Publishing",
+      "items": [
+        { "text": "It is strictly prohibited to:", "type": "plain" },
+        { "text": "Photograph or record application screens.", "type": "bullet" },
+        { "text": "Share screenshots from the application.", "type": "bullet" },
+        { "text": "Photograph customer or order data.", "type": "bullet" },
+        { "text": "Publish any content from the application on social media.", "type": "bullet" },
+        { "text": "Share system or customer data with any unauthorized party.", "type": "bullet" },
+        { "text": "Any violation of these terms constitutes a serious breach that may result in account suspension and appropriate legal action.", "type": "plain" }
+      ]
+    },
+    {
+      "id": "5",
+      "title": "Usage Monitoring",
+      "items": [
+        { "text": "Tears may log and review activities performed within the application, including:", "type": "plain" },
+        { "text": "Logging in and logging out.", "type": "bullet" },
+        { "text": "Fulfilling and modifying orders.", "type": "bullet" },
+        { "text": "Various operational processes.", "type": "bullet" },
+        { "text": "This is done for security, verification, and service quality improvement purposes.", "type": "plain" }
+      ]
+    },
+    {
+      "id": "6",
+      "title": "Account Protection",
+      "items": [
+        { "text": "The user is responsible for:", "type": "plain" },
+        { "text": "Maintaining the confidentiality of login credentials.", "type": "bullet" },
+        { "text": "Not sharing the account with any other person.", "type": "bullet" },
+        { "text": "Immediately reporting to management upon suspecting any unauthorized use.", "type": "bullet" }
+      ]
+    },
+    {
+      "id": "7",
+      "title": "Data Sharing",
+      "items": [
+        { "text": "Tears does not sell user or customer data. Information may only be shared when:", "type": "plain" },
+        { "text": "Required by regulatory or legal mandates.", "type": "bullet" },
+        { "text": "Necessary to operate the service through authorized service providers.", "type": "bullet" },
+        { "text": "Protecting the rights of Tears, its customers, or its employees.", "type": "bullet" }
+      ]
+    },
+    {
+      "id": "8",
+      "title": "Termination of Permissions",
+      "items": [
+        { "text": "Tears reserves the right to suspend or revoke any user's permissions in the event of:", "type": "plain" },
+        { "text": "Violating this policy.", "type": "bullet" },
+        { "text": "Misusing the application.", "type": "bullet" },
+        { "text": "Attempting unauthorized access to systems or data.", "type": "bullet" },
+        { "text": "Leaking or sharing customer or company information.", "type": "bullet" }
+      ]
+    },
+    {
+      "id": "9",
+      "title": "Amendments",
+      "items": [
+        { "text": "Tears may update this policy at any time, and continued use of the application constitutes acceptance of any published updates.", "type": "plain" }
+      ]
+    },
+    {
+      "id": "10",
+      "title": "Contact",
+      "items": [
+        { "text": "If you have any inquiries regarding this policy or the use of the application, please contact Tears management through the official approved channels.", "type": "plain" }
+      ]
+    }
+  ]
+}

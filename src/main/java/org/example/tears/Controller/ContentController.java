@@ -93,6 +93,21 @@ public class ContentController {
 
         return mapper.readValue(is, Map.class);
     }
+    @GetMapping("/privacy_policy_em_en")
+    public Map<String, Object> getPrivacyPolicyEmEn() throws Exception {
+
+        ObjectMapper mapper = new ObjectMapper();
+
+        InputStream is = getClass()
+                .getClassLoader()
+                .getResourceAsStream("content/Privacy_Policy_em_en.json");
+
+        if (is == null) {
+            throw new RuntimeException("Privacy_Policy_em_en.json not found");
+        }
+
+        return mapper.readValue(is, Map.class);
+    }
 
     @GetMapping("/faqs")
     public Map<String, Object> getFaqs() throws Exception {
