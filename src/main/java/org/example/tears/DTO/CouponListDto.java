@@ -45,4 +45,22 @@ public class CouponListDto {
     private LocalDate expiryDate;
 
     private boolean active;
+
+    private Boolean oneTimePerUser;
+
+    private LocalDateTime activationDate;
+
+    // ===== أنواع الكوبونات (KAN-133) =====
+    private org.example.tears.Enums.CouponType couponType;
+
+    private org.example.tears.Enums.CouponStage applicableStage;
+
+    private Integer ownerCustomerId;
+
+    private org.example.tears.Enums.CouponRewardType rewardType;
+
+    private Double rewardValue;
+
+    // عدد العملاء الخاصين المرتبطين (KAN-140)
+    private Integer eligibleCustomersCount;
 }

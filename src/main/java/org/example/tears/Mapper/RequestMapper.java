@@ -9,7 +9,11 @@ import org.example.tears.OutDTO.EmployeeRequestDetailsDto;
 import org.example.tears.Repository.RequestApprovalRepository;
 import org.example.tears.Repository.RequestNoteRepository;
 import org.example.tears.Repository.RequestReportRepository;
+import org.example.tears.Repository.RequestStatusHistoryRepository;
+import org.example.tears.Repository.RequestImageRepository;
+import org.example.tears.Repository.PaymentIntentRepository;
 import org.example.tears.Repository.WarrantyRepository;
+import org.example.tears.Service.VehicleReceivingImageService;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDateTime;
@@ -27,6 +31,9 @@ public class RequestMapper {
     private final RequestApprovalRepository approvalRepo;
     private final WarrantyRepository warrantyRepo;
     private final RequestNoteRepository noteRepo;
+    private final RequestStatusHistoryRepository statusHistoryRepo;
+    private final RequestImageRepository imageRepo;
+    private final PaymentIntentRepository paymentIntentRepo;
 
 
     public RequestSummaryDto toSummaryDto(CarServiceRequest req) {
@@ -266,12 +273,27 @@ public class RequestMapper {
         EmployeeRequestDetailsDto dto =
                 new EmployeeRequestDetailsDto();
 
+        applyRequestActions(dto, r);
+
         // ===========================
         // Basic Data
         // ===========================
 
         dto.setId(r.getId());
         dto.setOrderNumber(r.getOrderNumber());
+        dto.setAppointmentDate(r.getAppointmentDate());
+        dto.setAppointmentTime(r.getAppointmentTime());
+        dto.setInitialPaid(r.isInitialPaid());
+        dto.setFinalPaid(r.isFinalPaid());
+        dto.setPaymentStatus(r.getPaymentStatus());
+        dto.setPaymentMethod(r.getPaymentMethod());
+        dto.setOriginalPrice(r.getOriginalPrice());
+        dto.setDiscount(r.getDiscount());
+        dto.setVatAmount(r.getVatAmount());
+        dto.setInitialPaymentAmount(r.getInitialPaymentAmount());
+        dto.setFinalPrice(r.getFinalPrice());
+        dto.setRemainingAmount(r.getRemainingAmount());
+        dto.setCouponValid(r.getCouponValid());
 
         dto.setCustomerSelectedDelivery(
                 r.getCustomerSelectedDelivery()
@@ -334,6 +356,11 @@ public class RequestMapper {
                 buildTimeline(r, report)
         );
 
+        List<RequestReport> reports = reportRepo
+                .findByRequest_IdOrderByCreatedAtAsc(r.getId());
+        dto.setReports(reports.stream().map(this::toEmployeeReportCard).toList());
+        dto.setActivityTimeline(buildEmployeeActivityTimeline(r, reports));
+
         // ===========================
         // Problem
         // ===========================
@@ -348,13 +375,40 @@ public class RequestMapper {
                 getRequestNotes(r)
         );
 
+        List<RequestImage> requestImages = imageRepo.findByRequest_Id(r.getId());
+        dto.setImages(requestImages.stream().map(image -> {
+            RequestImageDto imageDto = new RequestImageDto();
+            imageDto.setId(image.getId());
+            imageDto.setImageUrl(image.getImageUrl());
+            imageDto.setUploadedAt(image.getUploadedAt());
+            imageDto.setStatus(image.getUploadedAtStatus() == null
+                    ? null : image.getUploadedAtStatus().name());
+            imageDto.setReceivingSession(
+                    image.getUploadedAtStatus() == VehicleReceivingImageService.RECEIVING_IMAGE_TAG);
+            return imageDto;
+        }).toList());
+        // نفس قاعدة العد المستخدمة في الخدمة: صور الاستلام المحفوظة فعليًا
+        long receivingImagesCount = imageRepo.countByRequest_IdAndUploadedAtStatus(
+                r.getId(), VehicleReceivingImageService.RECEIVING_IMAGE_TAG);
+        boolean receivingComplete =
+                receivingImagesCount >= VehicleReceivingImageService.MIN_RECEIVING_IMAGES;
+        dto.setReceivingImagesCount((int) receivingImagesCount);
+        dto.setMinimumReceivingImages(VehicleReceivingImageService.MIN_RECEIVING_IMAGES);
+        dto.setCanUploadReceivingImages(r.getStaffStatus() == StaffRequestStatus.NEW
+                || r.getStaffStatus() == StaffRequestStatus.RECEIVED);
+        // الاستلام يُكمل من حالة NEW فقط (عادة يتم تلقائيًا عند الصورة الخامسة)
+        dto.setCanCompleteReceiving(r.getStaffStatus() == StaffRequestStatus.NEW
+                && receivingComplete);
+        dto.setCanStartInspection(r.getStaffStatus() == StaffRequestStatus.RECEIVED
+                && receivingComplete);
+
         // ===========================
         // Approval
         // ===========================
 
-        RequestApproval approval =
-                approvalRepo.findByRequest_Id(r.getId())
-                        .orElse(null);
+        RequestApproval approval = report == null
+                ? null
+                : approvalRepo.findByReport_Id(report.getId()).orElse(null);
 
         dto.setCustomerApproved(
                 approval == null
@@ -416,6 +470,14 @@ public class RequestMapper {
                 dto.setAddress(
                         r.getLocation().getAddress()
                 );
+                dto.setLocationTitle(r.getLocation().getTitle());
+                dto.setCity(r.getLocation().getCity());
+                dto.setLocationLatitude(r.getLocation().getLat());
+                dto.setLocationLongitude(r.getLocation().getLng());
+                if (r.getLocation().getLat() != null && r.getLocation().getLng() != null) {
+                    dto.setGoogleMapsUrl("https://www.google.com/maps/search/?api=1&query="
+                            + r.getLocation().getLat() + "," + r.getLocation().getLng());
+                }
             }
 
             // ===========================
@@ -443,6 +505,161 @@ public class RequestMapper {
         );
 
         return dto;
+    }
+
+    private EmployeeReportCardDto toEmployeeReportCard(RequestReport report) {
+        EmployeeReportCardDto dto = new EmployeeReportCardDto();
+        dto.setReportId(report.getId());
+        dto.setReportName(reportDisplayName(report));
+        dto.setReportNumber(report.getReportNumber());
+        dto.setVersion(report.getVersion());
+        dto.setVersionType(report.getVersionType());
+        dto.setCreatedAt(report.getCreatedAt());
+        dto.setLatest(report.getLatest());
+        dto.setSent(report.isSent());
+        approvalRepo.findByReport_Id(report.getId()).ifPresentOrElse(approval ->
+                dto.setStatus(approval.getApproved() == null ? "PENDING"
+                        : approval.getApproved() ? "APPROVED" : "REJECTED"),
+                () -> dto.setStatus("UNKNOWN"));
+        dto.setPreviewUrl("/api/v1/tears/employee/requests/reports/"
+                + report.getId() + "/preview");
+        dto.setFileUrl("/api/v1/tears/employee/requests/reports/"
+                + report.getId() + "/download");
+        return dto;
+    }
+
+
+    private List<EmployeeRequestActivityDto> buildEmployeeActivityTimeline(
+            CarServiceRequest request,
+            List<RequestReport> reports
+    ) {
+        List<EmployeeRequestActivityDto> items = new ArrayList<>();
+        List<RequestStatusHistory> history = statusHistoryRepo
+                .findByRequest_IdOrderByChangedAtAsc(request.getId());
+        for (int i = 0; i < history.size(); i++) {
+            RequestStatusHistory record = history.get(i);
+            boolean current = i == history.size() - 1
+                    && record.getStaffStatus() == request.getStaffStatus();
+            EmployeeRequestActivityDto item = new EmployeeRequestActivityDto();
+            item.setEventType("ACTION");
+            item.setTitle(employeeActionName(record.getStaffStatus()));
+            item.setStatus(current ? "IN_PROGRESS"
+                    : record.getStaffStatus() == null ? "UNKNOWN" : "COMPLETED");
+            item.setDate(record.getChangedAt());
+            item.setCompleted(!current);
+            item.setCurrent(current);
+            items.add(item);
+        }
+        for (RequestReport report : reports) {
+            EmployeeReportCardDto card = toEmployeeReportCard(report);
+            EmployeeRequestActivityDto item = new EmployeeRequestActivityDto();
+            item.setEventType("REPORT");
+            item.setTitle(card.getReportName());
+            item.setStatus(card.getStatus());
+            item.setDate(report.getCreatedAt());
+            item.setCompleted(!"PENDING".equals(card.getStatus()));
+            item.setCurrent(Boolean.TRUE.equals(report.getLatest())
+                    && "PENDING".equals(card.getStatus()));
+            item.setReportId(report.getId());
+            item.setReportName(card.getReportName());
+            item.setReportNumber(report.getReportNumber());
+            item.setVersion(report.getVersion());
+            item.setVersionType(report.getVersionType());
+            item.setFileUrl(card.getFileUrl());
+            items.add(item);
+        }
+        paymentIntentRepo.findAllForRequest(request.getId()).forEach(intent -> {
+            EmployeeRequestActivityDto item = new EmployeeRequestActivityDto();
+            item.setEventType("PAYMENT");
+            item.setTitle(intent.getType() == PaymentIntentType.FINAL_PAYMENT
+                    ? "دفعة التقرير" : "الدفعة الأولية");
+            item.setStatus(intent.getPaymentStatus() == null
+                    ? "UNKNOWN" : intent.getPaymentStatus().name());
+            item.setDate(intent.getPaidAt() != null ? intent.getPaidAt() : intent.getCreatedAt());
+            item.setCompleted(intent.getPaymentStatus() == PaymentStatus.PAID);
+            item.setCurrent(intent.getPaymentStatus() == PaymentStatus.INITIATED
+                    || intent.getPaymentStatus() == PaymentStatus.PENDING);
+            if (intent.getReport() != null) {
+                RequestReport report = intent.getReport();
+                item.setReportId(report.getId());
+                item.setReportName(reportDisplayName(report));
+                item.setReportNumber(report.getReportNumber());
+                item.setVersion(report.getVersion());
+                item.setVersionType(report.getVersionType());
+                item.setFileUrl("/api/v1/tears/employee/requests/reports/"
+                        + report.getId() + "/download");
+            }
+            items.add(item);
+        });
+        for (RequestNoteDTO note : getRequestNotes(request)) {
+            EmployeeRequestActivityDto item = new EmployeeRequestActivityDto();
+            item.setEventType("NOTE");
+            item.setTitle("ملاحظة على الطلب");
+            item.setDescription(note.getNote());
+            item.setStatus("COMPLETED");
+            item.setDate(note.getCreatedAt());
+            item.setCompleted(true);
+            item.setCurrent(false);
+            items.add(item);
+        }
+        items.sort(java.util.Comparator.comparing(EmployeeRequestActivityDto::getDate,
+                java.util.Comparator.nullsLast(java.util.Comparator.naturalOrder())));
+        return items;
+    }
+
+    private String reportDisplayName(RequestReport report) {
+        String name = report.getVersionType() == ReportVersionType.PRICING
+                ? "تقرير التسعير"
+                : report.getVersionType() == ReportVersionType.CUSTOMER_MODIFICATION
+                ? "التقرير المعدل" : "تقرير الصيانة";
+        return report.getVersion() == null ? name : name + " - الإصدار " + report.getVersion();
+    }
+
+    private String employeeActionName(StaffRequestStatus status) {
+        if (status == null) return "إجراء الطلب";
+        return switch (status) {
+            case NEW -> "إنشاء الطلب";
+            case RECEIVED -> "استلام السيارة";
+            case INSPECTION_IN_PROGRESS -> "الفحص";
+            case TESTING -> "قيد التجربة";
+            case PARTS_REGISTERING -> "تسجيل القطع المطلوبة";
+            case PRICING -> "التسعير";
+            case REPORT_WRITING -> "إرفاق التقرير";
+            case PURCHASING -> "جاري شراء القطع";
+            case REPAIRING -> "الإصلاح";
+            case DELIVERY_IN_PROGRESS -> "جاهز للتسليم";
+            case DELIVERED -> "تم التسليم";
+        };
+    }
+
+    // حقول شاشة "إجراءات الطلب" عند الفني
+    private void applyRequestActions(
+            EmployeeRequestDetailsDto dto,
+            CarServiceRequest r
+    ) {
+
+        if (r.getLocation() != null) {
+            dto.setCity(r.getLocation().getCity());
+        }
+
+        // قطع العمل فقط (نسخ التقارير لها report_id)
+        int partsCount = r.getParts() == null ? 0
+                : (int) r.getParts().stream().filter(p -> p.getReport() == null).count();
+        int imagesCount = r.getImages() == null ? 0 : r.getImages().size();
+
+        dto.setPartsCount(partsCount);
+        dto.setPartsRegistered(partsCount > 0);
+        dto.setImagesCount(imagesCount);
+
+        dto.setPricingEmployeeSelected(
+                r.getSelectedPricingEmployee() != null
+        );
+
+        dto.setCanSendToPricing(
+                r.getStaffStatus() == StaffRequestStatus.PARTS_REGISTERING
+                        && partsCount > 0
+                        && r.getSelectedPricingEmployee() != null
+        );
     }
 
     private List<TimelineItemDto> buildTimeline(
@@ -512,9 +729,15 @@ public class RequestMapper {
                 "إرفاق التقرير",
                 StaffRequestStatus.REPORT_WRITING,
                 r.getReportWrittenAt(),
-                r.getStaffStatus().ordinal()
-                        >= StaffRequestStatus.REPORT_WRITING.ordinal(),
+                r.getStaffStatus().reached(StaffRequestStatus.REPORT_WRITING),
                 r.getStaffStatus() == StaffRequestStatus.REPORT_WRITING
+        ));
+        list.add(new TimelineItemDto(
+                "جاري شراء القطع",
+                StaffRequestStatus.PURCHASING,
+                null,
+                r.getStaffStatus().passed(StaffRequestStatus.PURCHASING),
+                r.getStaffStatus() == StaffRequestStatus.PURCHASING
         ));
         list.add(new TimelineItemDto(
                 "جاري الإصلاح",
@@ -536,8 +759,7 @@ public class RequestMapper {
                 "جاهز للتسليم",
                 StaffRequestStatus.DELIVERY_IN_PROGRESS,
                 r.getLastUpdated(),
-                r.getStaffStatus().ordinal()
-                        >= StaffRequestStatus.DELIVERY_IN_PROGRESS.ordinal(),
+                r.getStaffStatus().reached(StaffRequestStatus.DELIVERY_IN_PROGRESS),
                 r.getStaffStatus() == StaffRequestStatus.DELIVERY_IN_PROGRESS
         ));
 
@@ -553,59 +775,59 @@ public class RequestMapper {
     }
 
 
-     public EmployeeListDto toEmployeeAdminDto(
-                Employee employee,
-                Long completedRequests,
-                Long assignedRequests
-     ) {
+    public EmployeeListDto toEmployeeAdminDto(
+            Employee employee,
+            Long completedRequests,
+            Long assignedRequests
+    ) {
 
-            EmployeeListDto dto =
-                    new EmployeeListDto();
+        EmployeeListDto dto =
+                new EmployeeListDto();
 
-            dto.setEmpId(employee.getId());
+        dto.setEmpId(employee.getId());
 
 
-            dto.setFullName(
-                    employee.getUser().getFullName()
+        dto.setFullName(
+                employee.getUser().getFullName()
+        );
+
+        dto.setEmployeeCode(
+                employee.getEmployeeCode()
+        );
+
+        dto.setEmail(
+                employee.getUser().getEmail()
+        );
+
+        dto.setPhone(
+                employee.getUser().getPhoneNumber()
+        );
+
+        if (employee.getCity() != null) {
+            dto.setCity(
+                    employee.getCity().name()
             );
-
-            dto.setEmployeeCode(
-                    employee.getEmployeeCode()
-            );
-
-            dto.setEmail(
-                    employee.getUser().getEmail()
-            );
-
-            dto.setPhone(
-                    employee.getUser().getPhoneNumber()
-            );
-
-            if (employee.getCity() != null) {
-                dto.setCity(
-                        employee.getCity().name()
-                );
-            }
-
-            dto.setJobTitle(
-                    employee.getJobTitle()
-            );
-
-            dto.setStatus(
-                    employee.getUser().getStatus().name()
-            );
-
-            dto.setJoinedAt(
-                    employee.getUser().getCreatedAt()
-            );
-
-            dto.setCompletedRequests(
-                    completedRequests
-            );
-         dto.setAssignedRequests(assignedRequests);
-
-            return dto;
         }
+
+        dto.setJobTitle(
+                employee.getJobTitle()
+        );
+
+        dto.setStatus(
+                employee.getUser().getStatus().name()
+        );
+
+        dto.setJoinedAt(
+                employee.getUser().getCreatedAt()
+        );
+
+        dto.setCompletedRequests(
+                completedRequests
+        );
+        dto.setAssignedRequests(assignedRequests);
+
+        return dto;
+    }
 
     public String formatEnglishPlate(String plate) {
 

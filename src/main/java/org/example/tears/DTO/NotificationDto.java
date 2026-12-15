@@ -22,6 +22,18 @@ public class NotificationDto {
 
     private String body;
 
+    // النسختان معًا لمن يحتاج التبديل محليًا دون طلب جديد
+    private String titleAr;
+    private String bodyAr;
+    private String titleEn;
+    private String bodyEn;
+
+    // لغة title/body: ar أو en
+    private String language;
+
+    // قالب Figma (إن وُجد)
+    private String templateKey;
+
     private LocalDateTime createdAt;
 
     private boolean readStatus = false;

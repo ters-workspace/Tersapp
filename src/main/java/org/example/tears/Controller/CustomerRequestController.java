@@ -1,6 +1,7 @@
 package org.example.tears.Controller;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import jakarta.validation.Valid;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import org.example.tears.Api.ApiResponse;
@@ -29,6 +30,7 @@ import java.util.List;
         private final RequestApprovalService requestApprovalService;
         private final PaymentIntentService paymentIntentService;
     private final WarrantyService warrantyService;
+    private final PartApprovalService partApprovalService;
 
 
 
@@ -43,23 +45,63 @@ import java.util.List;
 
 
 
-    @GetMapping("/requests/{requestId}/report/download")
+    @GetMapping("/requests/{reportId}/report/download")
     public ResponseEntity<byte[]> downloadCustomerReport(
-            @PathVariable Integer requestId,
+            @PathVariable Integer reportId,
             HttpServletRequest request
     ) throws Exception {
 
         User user = authService.getAuthenticatedUser(request);
 
-        return requestApprovalService.downloadCustomerReport(
+        return requestApprovalService.downloadCustomerReportByReportId(
+                reportId,
+                user.getCustomer()
+        );
+    }
+
+    @GetMapping("/reports/{reportId}/download")
+    public ResponseEntity<byte[]> downloadCustomerReportVersion(
+            @PathVariable Integer reportId,
+            HttpServletRequest request
+    ) throws Exception {
+        User user = authService.getAuthenticatedUser(request);
+        return requestApprovalService.downloadCustomerReportByReportId(
+                reportId,
+                user.getCustomer()
+        );
+    }
+
+    @GetMapping("/reports/{reportId}/preview")
+    public ApiResponse previewCustomerReportVersion(
+            @PathVariable Integer reportId,
+            HttpServletRequest request
+    ) {
+        User user = authService.getAuthenticatedUser(request);
+        return new ApiResponse(
+                true,
+                "تم جلب التقرير",
+                requestApprovalService.getReportByReportId(
+                        reportId,
+                        user.getCustomer()
+                )
+        );
+    }
+
+    @GetMapping("/{requestId}/timeline")
+    public List<CustomerRequestTimelineItemDto> customerRequestTimeline(
+            @PathVariable Integer requestId,
+            HttpServletRequest request
+    ) {
+        User user = authService.getAuthenticatedUser(request);
+        return requestApprovalService.getCustomerRequestTimeline(
                 requestId,
                 user.getCustomer()
         );
     }
 
-    @GetMapping("/requests/{requestId}/report")
+    @GetMapping("/requests/{reportId}/report")
     public ApiResponse previewCustomerReport(
-            @PathVariable Integer requestId,
+            @PathVariable Integer reportId,
             HttpServletRequest request
     ){
 
@@ -68,8 +110,8 @@ import java.util.List;
         return new ApiResponse(
                 true,
                 "تم جلب التقرير",
-                requestApprovalService.getReport(
-                        requestId,
+                requestApprovalService.getReportByReportId(
+                        reportId,
                         user.getCustomer()
                 )
         );
@@ -95,13 +137,112 @@ import java.util.List;
         @PostMapping("/{requestId}/final-payment")
         public CheckoutResponse createFinalPayment(
                 @PathVariable Integer requestId,
+                @RequestBody(required = false) FinalPaymentCouponDto dto,
                 HttpServletRequest request
         ){
 
             return paymentIntentService.createFinalCheckout(
                     requestId,
+                    dto == null ? null : dto.getCouponCode(),
                     request
             );
+        }
+
+        // معاينة مبلغ الدفع للقطع المعتمدة غير المدفوعة (كوبون الدفع اختياري)
+        @GetMapping("/{requestId}/final-payment/preview")
+        public PartPaymentPreviewDto previewPartPayment(
+                @PathVariable Integer requestId,
+                @RequestParam(required = false) String couponCode,
+                HttpServletRequest request
+        ) {
+            return paymentIntentService.previewPartPayment(requestId, couponCode, request);
+        }
+
+        // إلغاء محاولة دفع قائمة (القطع تبقى غير مدفوعة)
+        @PostMapping("/{requestId}/final-payment/{paymentIntentId}/cancel")
+        public ApiResponse cancelPartPayment(
+                @PathVariable Integer requestId,
+                @PathVariable Integer paymentIntentId,
+                HttpServletRequest request
+        ) {
+            paymentIntentService.cancelFinalPayment(paymentIntentId, request);
+            return new ApiResponse(true, "تم إلغاء محاولة الدفع");
+        }
+
+        // ========== موافقة العميل لكل قطعة ==========
+
+        // آخر تقرير مرسل بقطعه: قرار كل قطعة وحالة سدادها + الملخص
+        @GetMapping("/{requestId}/approval")
+        public PartApprovalReportDto currentApprovalReport(
+                @PathVariable Integer requestId,
+                HttpServletRequest request
+        ) {
+            User user = authService.getAuthenticatedUser(request);
+            return partApprovalService.getCurrentReport(requestId, user.getCustomer());
+        }
+
+        // إصدار محدد (للسجل)
+        @GetMapping("/reports/{reportId}/approval")
+        public PartApprovalReportDto approvalReportVersion(
+                @PathVariable Integer reportId,
+                HttpServletRequest request
+        ) {
+            User user = authService.getAuthenticatedUser(request);
+            return partApprovalService.getReport(reportId, user.getCustomer());
+        }
+
+        @GetMapping("/{requestId}/approval/summary")
+        public PartApprovalSummaryDto approvalSummary(
+                @PathVariable Integer requestId,
+                HttpServletRequest request
+        ) {
+            User user = authService.getAuthenticatedUser(request);
+            return partApprovalService.getSummary(requestId, user.getCustomer());
+        }
+
+        // قرار قطعة واحدة
+        @PutMapping("/{requestId}/reports/{reportId}/parts/{partId}/decision")
+        public PartApprovalReportDto decidePart(
+                @PathVariable Integer requestId,
+                @PathVariable Integer reportId,
+                @PathVariable Integer partId,
+                @Valid @RequestBody PartDecisionInputDto dto,
+                HttpServletRequest request
+        ) {
+            User user = authService.getAuthenticatedUser(request);
+            return partApprovalService.decide(requestId, reportId, partId, dto, user.getCustomer());
+        }
+
+        // قرارات عدة قطع دفعة واحدة (كلها أو لا شيء)
+        @PutMapping("/{requestId}/reports/{reportId}/parts/decisions")
+        public PartApprovalReportDto decideParts(
+                @PathVariable Integer requestId,
+                @PathVariable Integer reportId,
+                @Valid @RequestBody PartDecisionsInputDto dto,
+                HttpServletRequest request
+        ) {
+            User user = authService.getAuthenticatedUser(request);
+            return partApprovalService.decideAll(requestId, reportId, dto.getDecisions(), user.getCustomer());
+        }
+
+        // سجل القرارات والمدفوعات لكل الإصدارات
+        @GetMapping("/{requestId}/approval/history")
+        public CustomerApprovalHistoryDto approvalHistory(
+                @PathVariable Integer requestId,
+                HttpServletRequest request
+        ) {
+            User user = authService.getAuthenticatedUser(request);
+            return partApprovalService.getHistory(requestId, user.getCustomer());
+        }
+
+        @PostMapping("/{requestId}/final-payment/discount-preview")
+        public CouponCalculationResponse previewFinalPaymentDiscount(
+                @PathVariable Integer requestId,
+                @Valid @RequestBody FinalPaymentCouponDto dto,
+                HttpServletRequest request
+        ) {
+            return paymentIntentService.previewFinalPaymentCoupon(
+                    requestId, dto.getCouponCode(), request);
         }
 
 //    @PutMapping("/{requestId}/reject")
@@ -119,7 +260,7 @@ import java.util.List;
     @PutMapping("/{requestId}/reject")
     public ApiResponse reject(
             @PathVariable Integer requestId,
-            @RequestBody DeliveryRequestDto dto,
+            @RequestBody @Valid RejectReportDto dto,
             HttpServletRequest request
     ) {
 
@@ -133,18 +274,22 @@ import java.util.List;
 
         return new ApiResponse(
                 true,
-                "تم رفض التقرير وتحديد موعد الاستلام"
+                "تم رفض التقرير"
         );
     }
 
     @PutMapping("/{requestId}/modify")
     public ApiResponse modifyReport(
             @PathVariable Integer requestId,
-            @RequestBody CustomerModifyReportDto dto) {
+            @RequestBody CustomerModifyReportDto dto,
+            HttpServletRequest request) {
+
+        User user = authService.getAuthenticatedUser(request);
 
         requestApprovalService.requestModification(
                 requestId,
-                dto);
+                dto,
+                user.getCustomer());
 
         return new ApiResponse(
                 true,

@@ -7,6 +7,8 @@ import org.example.tears.InpDTO.UpdateProfileDTO;
 import org.example.tears.Model.User;
 import org.example.tears.Service.UserService;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -79,9 +81,12 @@ public class UserController {
     }
 
     @DeleteMapping("/delete/{userId}")
-    public ResponseEntity<ApiResponse> deleteUser(@PathVariable Integer userId) {
+    public ResponseEntity<ApiResponse> deleteUser(
+            @PathVariable Integer userId,
+            @AuthenticationPrincipal User actor
+    ) {
 
-        userService.deleteUser(userId);
+        userService.deleteUser(userId, actor);
 
         return ResponseEntity.ok(
                 new ApiResponse(true, "✅ User deleted successfully")
@@ -98,7 +103,11 @@ public class UserController {
     }
 
     @PutMapping("/dev/make-admin/{userId}")
-    public ResponseEntity<ApiResponse> makeAdmin(@PathVariable Integer userId) {
-        return ResponseEntity.ok(userService.makeOneAdmin(userId));
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<ApiResponse> makeAdmin(
+            @PathVariable Integer userId,
+            @AuthenticationPrincipal User actor
+    ) {
+        return ResponseEntity.ok(userService.makeOneAdmin(userId, actor));
     }
 }

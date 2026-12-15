@@ -72,7 +72,8 @@ public class PricingCalculationService {
                                 couponCode,
                                 subtotal,
                                 option,
-                                customer);
+                                customer,
+                                org.example.tears.Enums.CouponStage.SERVICE);
 
                 discount =
                         calculateDiscount(
@@ -80,10 +81,16 @@ public class PricingCalculationService {
                                 originalPriceWithVat
                         );
 
-            } catch (Exception e) {
+            } catch (org.example.tears.Api.ApiException e) {
 
                 couponValid = false;
                 message = e.getMessage();
+
+            } catch (Exception e) {
+
+                // خطأ تقني: لا تُكشف تفاصيله للعميل
+                couponValid = false;
+                message = "حدث خطأ غير متوقع، يرجى المحاولة لاحقًا";
             }
         }
 

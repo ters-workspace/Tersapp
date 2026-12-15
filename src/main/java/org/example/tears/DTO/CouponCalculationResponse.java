@@ -1,13 +1,13 @@
 package org.example.tears.DTO;
 
-import lombok.AllArgsConstructor;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.example.tears.Api.LocalizedMessageHolder;
 
 @Data
-@AllArgsConstructor
 @NoArgsConstructor
-public class CouponCalculationResponse {
+public class CouponCalculationResponse implements LocalizedMessageHolder {
 
     private Boolean couponValid;
 
@@ -23,4 +23,24 @@ public class CouponCalculationResponse {
 
     private Double finalPrice;
 
+    // الرسالة الموحدة (تُملأ تلقائيًا حسب لغة الطلب)
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private String messageKey;
+
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private String messageAr;
+
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private String messageEn;
+
+    public CouponCalculationResponse(Boolean couponValid, String message, Double originalPrice, Double vatAmount,
+                                     Double priceBeforeVat, Double discountAmount, Double finalPrice) {
+        this.couponValid = couponValid;
+        this.message = message;
+        this.originalPrice = originalPrice;
+        this.vatAmount = vatAmount;
+        this.priceBeforeVat = priceBeforeVat;
+        this.discountAmount = discountAmount;
+        this.finalPrice = finalPrice;
+    }
 }

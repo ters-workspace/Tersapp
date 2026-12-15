@@ -8,7 +8,14 @@ import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import lombok.EqualsAndHashCode;
+import lombok.ToString;
 import org.example.tears.Enums.CouponCustomerType;
+import org.example.tears.Enums.CouponRewardType;
+import org.example.tears.Enums.CouponStage;
+import org.example.tears.Enums.CouponType;
 import org.example.tears.Enums.ServiceOption;
 
 import java.time.LocalDate;
@@ -83,6 +90,10 @@ public class Coupon {
         private CouponCustomerType customerType =
                 CouponCustomerType.ALL_CUSTOMERS;
 
+        // العملاء الخاصون (KAN-140). لا تُرسل ككيانات في JSON (بيانات حساسة وحلقة Customer↔User)؛ تظهر كـ eligibleCustomerIds
+        @JsonIgnore
+        @ToString.Exclude
+        @EqualsAndHashCode.Exclude
         @ManyToMany
         @JoinTable(
                 name = "coupon_eligible_customers",
@@ -94,5 +105,50 @@ public class Coupon {
         private LocalDateTime createdAt;
         private LocalDateTime updatedAt;
         private LocalDateTime activationDate;
+
+        // ===== KAN-133: نوع الكوبون وقواعده =====
+        @Enumerated(EnumType.STRING)
+        @Column(length = 32)
+        private CouponType couponType = CouponType.GENERAL;
+
+        // KAN-136 / KAN-139: الخدمة الأولية أو التقرير أو الاثنين (null = الاثنين كما كان)
+        @Enumerated(EnumType.STRING)
+        @Column(length = 16)
+        private CouponStage applicableStage = CouponStage.BOTH;
+
+        // صاحب كوبون التسويق / الأصدقاء والعائلة (يكسب العمولة)
+        @ManyToOne
+        @JoinColumn(name = "owner_customer_id")
+        @ToString.Exclude
+        @EqualsAndHashCode.Exclude
+        @JsonIgnore
+        private Customer owner;
+
+        @Enumerated(EnumType.STRING)
+        @Column(length = 16)
+        private CouponRewardType rewardType;
+
+        // FIXED: ريال لكل استخدام، PERCENTAGE: نسبة من المبلغ المدفوع بعد الخصم
+        @Min(value = 0, message = "قيمة العمولة لا يمكن أن تكون سالبة")
+        private Double rewardValue;
+
+        @JsonProperty("eligibleCustomerIds")
+        public java.util.List<Integer> eligibleCustomerIds() {
+                return eligibleCustomers == null ? java.util.List.of() : eligibleCustomers.stream()
+                        .map(Customer::getId).filter(java.util.Objects::nonNull).sorted().toList();
+        }
+
+        @JsonProperty("ownerCustomerId")
+        public Integer ownerCustomerId() {
+                return owner == null ? null : owner.getId();
+        }
+
+        public CouponType effectiveType() {
+                return couponType == null ? CouponType.GENERAL : couponType;
+        }
+
+        public CouponStage effectiveStage() {
+                return applicableStage == null ? CouponStage.BOTH : applicableStage;
+        }
 
 }

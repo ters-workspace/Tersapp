@@ -46,7 +46,7 @@ public class WalletService {
 
     private final RestTemplate restTemplate = new RestTemplate();
 
-    @Value("${MOYASAR_SECRET_KEY}")
+    @Value("${moyasar.secret-key}")
     private String secretKey;
 
 
@@ -87,6 +87,12 @@ public class WalletService {
             throw new ApiException("رصيد المحفظة غير موجود");
         }
 
+        // نفس المرجع سبق خصمه (طلب مكرر بنفس مفتاح التكرار): لا خصم ثانٍ. الفحص بعد قفل المحفظة
+        // فالطلب المتزامن الثاني ينتظر الأول ثم يرى حركته.
+        if (ref != null && walletTransactionRepository.existsByReferenceNumberAndType(ref, TransactionType.PAYMENT)) {
+            throw new ApiException("يوجد طلب دفع بنفس المرجع قيد التنفيذ أو مكتمل", 409);
+        }
+
         if (wallet.getBalance() < amountHalalah) {
             throw new ApiException("رصيد المحفظة غير كافي");
         }
@@ -106,14 +112,48 @@ public class WalletService {
         walletTransactionRepository.save(tx);
     }
 
-    public void deposit(User user, Integer amount) {
-        Wallet wallet = getOrCreate(user);
+    /** إيداع رصيد كوبون محوَّل للمحفظة (KAN-134) بمرجع ثابت، مع قفل المحفظة. */
+    @Transactional
+    public void depositCouponBalance(User user, Integer amountHalalah, String reference, String description) {
+        if (amountHalalah == null || amountHalalah <= 0) {
+            throw new ApiException("المبلغ غير صحيح");
+        }
+        getOrCreate(user);
+        Wallet wallet = walletRepository.findByUserIdForUpdate(user.getId())
+                .orElseThrow(() -> new ApiException("المحفظة غير موجودة"));
+        wallet.setBalance((wallet.getBalance() == null ? 0 : wallet.getBalance()) + amountHalalah);
+        walletRepository.save(wallet);
 
+        WalletTransaction tx = new WalletTransaction();
+        tx.setWallet(wallet);
+        tx.setAmount(amountHalalah);
+        tx.setType(TransactionType.DEPOSIT);
+        tx.setPaymentMethod(PaymentMethod.WALLET);
+        tx.setReferenceNumber(reference);
+        tx.setDescription(description);
+        tx.setCreatedAt(LocalDateTime.now());
+        walletTransactionRepository.save(tx);
+    }
+
+    @Transactional
+    public void deposit(User user, Integer amount) {
+        deposit(user, amount, UUID.randomUUID().toString());
+    }
+
+    /** إيداع مع قفل المحفظة (لا يضيع إيداع متزامن) ومرجع ثابت يمنع الإيداع المكرر لنفس العملية. */
+    @Transactional
+    public void deposit(User user, Integer amount, String reference) {
         if (amount == null || amount <= 0) {
             throw new ApiException("المبلغ غير صحيح");
         }
+        getOrCreate(user);
+        Wallet wallet = walletRepository.findByUserIdForUpdate(user.getId())
+                .orElseThrow(() -> new ApiException("المحفظة غير موجودة"));
+        if (reference != null && walletTransactionRepository.existsByReferenceNumberAndType(reference, TransactionType.DEPOSIT)) {
+            return;
+        }
 
-        wallet.setBalance(wallet.getBalance() + amount);
+        wallet.setBalance((wallet.getBalance() == null ? 0 : wallet.getBalance()) + amount);
         walletRepository.save(wallet);
 
         WalletTransaction tx = new WalletTransaction();
@@ -121,11 +161,53 @@ public class WalletService {
         tx.setAmount(amount);
         tx.setType(TransactionType.DEPOSIT);
         tx.setPaymentMethod(PaymentMethod.WALLET);
-        tx.setReferenceNumber(UUID.randomUUID().toString());
+        tx.setReferenceNumber(reference);
         tx.setDescription("Wallet deposit");
         tx.setCreatedAt(LocalDateTime.now());
 
         walletTransactionRepository.save(tx);
+    }
+
+    /** رصيد المحفظة الحالي بالهللة (للملخص الموحد في استجابات الدفع). */
+    public Integer balanceHalalah(User user) {
+        if (user == null || user.getId() == null) {
+            return null;
+        }
+        return walletRepository.findByUserId(user.getId()).map(Wallet::getBalance).orElse(0);
+    }
+
+    /**
+     * عملية شحن محفظة؟ النوع WALLET_TOPUP، أو سجلات قديمة أُنشئت قبل ضبط النوع
+     * (طريقة الدفع WALLET بدون طلب ولا تقرير).
+     */
+    public static boolean isTopup(PaymentIntent intent) {
+        if (intent == null) {
+            return false;
+        }
+        if (intent.getType() == org.example.tears.Enums.PaymentIntentType.WALLET_TOPUP) {
+            return true;
+        }
+        return intent.getType() == null && intent.getPaymentMethod() == PaymentMethod.WALLET
+                && intent.getServiceRequest() == null && intent.getReport() == null;
+    }
+
+    /**
+     * إكمال شحن موثّق من Moyasar (من التأكيد أو webhook): العملية مقفلة، والإيداع مرة واحدة
+     * بمرجع TOPUP:{intentId} حتى لو وصل التأكيد وwebhook معًا.
+     */
+    @Transactional
+    public void completeTopup(PaymentIntent lockedIntent, String paymentId, Integer amountHalalah) {
+        if (lockedIntent.getPaymentStatus() == PaymentStatus.PAID) {
+            return;
+        }
+        if (lockedIntent.getCustomer() == null || lockedIntent.getCustomer().getUser() == null) {
+            throw new ApiException("عملية الدفع غير مرتبطة بعميل");
+        }
+        deposit(lockedIntent.getCustomer().getUser(), amountHalalah, "TOPUP:" + lockedIntent.getId());
+        lockedIntent.setPaymentStatus(PaymentStatus.PAID);
+        lockedIntent.setPaymentId(paymentId);
+        lockedIntent.setPaidAt(LocalDateTime.now());
+        paymentIntentRepository.save(lockedIntent);
     }
 
     //لشحن البطاقه من التطبيق
@@ -140,10 +222,16 @@ public class WalletService {
         if (dto.getAmount() == null || dto.getAmount() <= 0) {
             throw new ApiException("Invalid amount");
         }
+        if (user.getCustomer() == null) {
+            throw new ApiException("العميل غير موجود");
+        }
 
         PaymentIntent intent = new PaymentIntent();
 
         intent.setCustomer(user.getCustomer());
+
+        // نوع صريح: يميّز الشحن في التأكيد وwebhook عن دفع الطلبات
+        intent.setType(org.example.tears.Enums.PaymentIntentType.WALLET_TOPUP);
 
         intent.setInitialPaymentAmountHalalah(dto.getAmount());
 
@@ -155,7 +243,7 @@ public class WalletService {
 
         intent.setCreatedAt(LocalDateTime.now());
 
-        intent.setExpiresAt(LocalDateTime.now().plusMinutes(5));
+        intent.setExpiresAt(org.example.tears.Model.TimeUtil.now().plusMinutes(PaymentIntentService.ATTEMPT_VALIDITY_MINUTES));
 
         String givenId = UUID.randomUUID().toString();
 
@@ -197,10 +285,33 @@ public class WalletService {
 
         User user = authService.getAuthenticatedUser(request);
 
+        if (dto == null || dto.getPaymentAttemptId() == null || dto.getPaymentId() == null
+                || dto.getPaymentId().isBlank()) {
+            throw new ApiException("رقم عملية الدفع غير موجود");
+        }
+
+        // قفل العملية: تأكيدان متزامنان (أو تأكيد وwebhook) لا يودعان مرتين
         PaymentIntent intent =
-                paymentIntentRepository.findById(dto.getPaymentAttemptId())
+                paymentIntentRepository.findByIdForUpdate(dto.getPaymentAttemptId())
                         .orElseThrow(() ->
                                 new ApiException("Payment attempt not found"));
+
+        if (!isTopup(intent)) {
+            throw new ApiException("عملية شحن المحفظة غير موجودة");
+        }
+        if (intent.getCustomer() == null || user.getCustomer() == null
+                || !intent.getCustomer().getId().equals(user.getCustomer().getId())) {
+            throw new ApiException("عملية الدفع لا تخص هذا العميل", 403);
+        }
+
+        if (intent.getPaymentStatus() == PaymentStatus.PAID) {
+            // مكتملة سابقًا: نفس النتيجة دون إيداع جديد (مع رفض رقم دفع مختلف)
+            if (intent.getPaymentId() != null && !intent.getPaymentId().equals(dto.getPaymentId())) {
+                throw new ApiException("يوجد طلب دفع بنفس المرجع قيد التنفيذ أو مكتمل", 409);
+            }
+            Wallet wallet = getMyWallet(user);
+            return new WalletResponseDto(wallet.getId(), wallet.getBalance(), wallet.getBalance() / 100.0);
+        }
 
         HttpHeaders headers = new HttpHeaders();
         headers.setBasicAuth(secretKey, "");
@@ -219,18 +330,20 @@ public class WalletService {
             throw new ApiException("Payment not found");
         }
 
-        if (!"paid".equalsIgnoreCase(payment.get("status").toString())) {
+        if (!"paid".equalsIgnoreCase(String.valueOf(payment.get("status")))) {
             throw new ApiException("Payment not completed");
         }
 
-        Integer amount =
-                ((Number) payment.get("amount")).intValue();
+        if (!(payment.get("amount") instanceof Number paidAmount)) {
+            throw new ApiException("Amount mismatch");
+        }
+        Integer amount = paidAmount.intValue();
 
         if (!amount.equals(intent.getInitialPaymentAmountHalalah())) {
             throw new ApiException("Amount mismatch");
         }
 
-        if (!"SAR".equals(payment.get("currency").toString())) {
+        if (!"SAR".equals(String.valueOf(payment.get("currency")))) {
             throw new ApiException("Currency mismatch");
         }
 
@@ -240,22 +353,14 @@ public class WalletService {
             throw new ApiException("Metadata missing");
         }
 
-        String givenId = metadata.get("givenId").toString();
+        Object givenId = metadata.get("givenId");
 
-        if (!givenId.equals(intent.getGivenId())) {
+        if (givenId == null || !givenId.toString().equals(intent.getGivenId())) {
             throw new ApiException("GivenId mismatch");
         }
 
-        if (intent.getPaymentStatus() != PaymentStatus.PAID) {
-
-            deposit(user, amount);
-
-            intent.setPaymentStatus(PaymentStatus.PAID);
-            intent.setPaymentId(dto.getPaymentId());
-            intent.setPaidAt(LocalDateTime.now());
-
-            paymentIntentRepository.save(intent);
-        }
+        // الإيداع مرة واحدة بمرجع العملية حتى مع وصول webhook لنفس الدفع
+        completeTopup(intent, dto.getPaymentId(), amount);
 
         Wallet wallet = getMyWallet(user);
 

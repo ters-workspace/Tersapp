@@ -17,63 +17,63 @@ import java.util.List;
 @AllArgsConstructor
 public class CarServiceRequest {
 
-                @Id
-                @GeneratedValue(strategy = GenerationType.IDENTITY)
-                private Integer id;
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Integer id;
 
-                // ========================
-                // Order Info
-                // ========================
-                private String orderNumber;
-
-
-                @ManyToOne
-                @JoinColumn(name = "car_id")
-                private Car car;
-
-                @Enumerated(EnumType.STRING)
-                private ServiceOption serviceOption;
-
-                @Enumerated(EnumType.STRING)
-                private PaymentStatus paymentStatus;
-
-                @Column(columnDefinition = "TEXT")
-                private String problemDescription;
-
-                @NotNull
-                private boolean hydraulicTruck;
-
-                @ManyToOne
-                private Customer customer;
-
-                @ManyToOne
-                @JoinColumn(name = "coupon_id")
-                private Coupon coupon;
-
-                @Column(name = "received_image")
-                private String receivedImageUrl;  // رابط الصورة بعد الرفع
-
-                @OneToMany(mappedBy = "request",
-                        cascade = CascadeType.ALL,
-                        orphanRemoval = true)
-                private List<RequestPart> parts;
+    // ========================
+    // Order Info
+    // ========================
+    private String orderNumber;
 
 
+    @ManyToOne
+    @JoinColumn(name = "car_id")
+    private Car car;
 
-                // ========================
-                // Appointment
-                // ========================
-                private LocalDate appointmentDate;
-                private LocalTime appointmentTime;
+    @Enumerated(EnumType.STRING)
+    private ServiceOption serviceOption;
+
+    @Enumerated(EnumType.STRING)
+    private PaymentStatus paymentStatus;
+
+    @Column(columnDefinition = "TEXT")
+    private String problemDescription;
+
+    @NotNull
+    private boolean hydraulicTruck;
+
+    @ManyToOne
+    private Customer customer;
+
+    @ManyToOne
+    @JoinColumn(name = "coupon_id")
+    private Coupon coupon;
+
+    @Column(name = "received_image")
+    private String receivedImageUrl;  // رابط الصورة بعد الرفع
+
+    @OneToMany(mappedBy = "request",
+            cascade = CascadeType.ALL,
+            orphanRemoval = true)
+    private List<RequestPart> parts;
+
+
+
+    // ========================
+    // Appointment
+    // ========================
+    private LocalDate appointmentDate;
+    private LocalTime appointmentTime;
 
     private LocalDateTime partsRegisteredAt;
 
-                // ========================
-                // Pricing & Payment
-                // ========================
-                // الأسعار
-                private Double estimatedPrice;    // السعر التقديري للطلب الأساسي (مثلاً سعر الخدمة + السطحه)
-                private Integer finalPrice;        // السعر النهائي بعد تسعير القطع والإصلاحات
+    // ========================
+    // Pricing & Payment
+    // ========================
+    // الأسعار
+    private Double estimatedPrice;    // السعر التقديري للطلب الأساسي (مثلاً سعر الخدمة + السطحه)
+    private Integer finalPrice;        // السعر النهائي بعد تسعير القطع والإصلاحات
 
 
     private Double originalPrice;
@@ -106,64 +106,69 @@ public class CarServiceRequest {
 
     private LocalDateTime reportWrittenAt;
 
-                // الدفع
-                private boolean initialPaid = false;       // هل دفعت المرحلة الأولى؟
-                private boolean finalPaid = false; // هل دفعت المرحلة الثانية؟
+    // الدفع
+    private boolean initialPaid = false;       // هل دفعت المرحلة الأولى؟
+    private boolean finalPaid = false; // هل دفعت المرحلة الثانية؟
 
-                private String initialTransactionId; // رقم العملية الأولى
-                private String finalTransactionId;   // رقم العملية الثانية
-
-
-
-                @Enumerated(EnumType.STRING)
-                private PaymentMethod paymentMethod;
-
-                // ========================
-                // Status
-                // ========================
-                @Enumerated(EnumType.STRING)
-                private StaffRequestStatus staffStatus;
-
-                @Enumerated(EnumType.STRING)
-                private CustomerRequestStatus customerStatus;
-
-                @Enumerated(EnumType.STRING)
-                private PricingStatus pricingStatus;
-
-                // المرحلة الحالية
-                @Enumerated(EnumType.STRING)
-                private WorkflowStage stage;
+    private String initialTransactionId; // رقم العملية الأولى
+    private String finalTransactionId;   // رقم العملية الثانية
 
 
-                // ========================
-                // Assignment
-                // ========================
 
-                @ManyToOne
-                @JoinColumn(name = "assigned_technician_id")
-                private Employee assignedTechnician;
-                @ManyToOne
-                @JoinColumn(name = "assigned_support_id")
-                private Employee assignedSupportEmployee;
-                @ManyToOne
-                @JoinColumn(name = "assigned_pricing_id")
-                private Employee assignedPricingEmployee;
+    @Enumerated(EnumType.STRING)
+    private PaymentMethod paymentMethod;
 
-                @ManyToOne
-                @JoinColumn(name = "current_employee_id")
-                private Employee currentEmployee;
+    // ========================
+    // Status
+    // ========================
+    @Enumerated(EnumType.STRING)
+    private StaffRequestStatus staffStatus;
 
-                // ========================
-                // Timeline
-                // ========================
-                private LocalDateTime createdAt;
-                private LocalDateTime receivedAt;
-                private LocalDateTime inspectionAt;
-                private LocalDateTime testingAt;
-                private LocalDateTime pricingAt;
-                private LocalDateTime repairAt;
-                private LocalDateTime deliveredAt;
-                private LocalDateTime lastUpdated;
+    @Enumerated(EnumType.STRING)
+    private CustomerRequestStatus customerStatus;
+
+    @Enumerated(EnumType.STRING)
+    private PricingStatus pricingStatus;
+
+    // المرحلة الحالية
+    @Enumerated(EnumType.STRING)
+    private WorkflowStage stage;
+
+
+    // ========================
+    // Assignment
+    // ========================
+
+    @ManyToOne
+    @JoinColumn(name = "assigned_technician_id")
+    private Employee assignedTechnician;
+    @ManyToOne
+    @JoinColumn(name = "assigned_support_id")
+    private Employee assignedSupportEmployee;
+    @ManyToOne
+    @JoinColumn(name = "assigned_pricing_id")
+    private Employee assignedPricingEmployee;
+
+    // الموظف اللي اختاره الفني قبل الإرسال (ما يظهر عند المسعّر إلا بعد الإرسال)
+    @ManyToOne
+    @JoinColumn(name = "selected_pricing_id")
+    private Employee selectedPricingEmployee;
+
+    @ManyToOne
+    @JoinColumn(name = "current_employee_id")
+    private Employee currentEmployee;
+
+    // ========================
+    // Timeline
+    // ========================
+    private LocalDateTime createdAt;
+    private LocalDateTime receivedAt;
+    private LocalDateTime inspectionAt;
+    private LocalDateTime testingAt;
+    private LocalDateTime pricingAt;
+    private LocalDateTime repairAt;
+    private LocalDateTime deliveredAt;
+    private LocalDateTime lastUpdated;
 
     private LocalDateTime pricingStartedAt;
 
@@ -173,12 +178,12 @@ public class CarServiceRequest {
 
     private LocalDateTime reportSentAt;
 
-                // ========================
-                // Location
-                // ========================
-                @ManyToOne
-                @JoinColumn(name = "location_id")
-                private Location location;
+    // ========================
+    // Location
+    // ========================
+    @ManyToOne
+    @JoinColumn(name = "location_id")
+    private Location location;
 
     private String paymentId;
 
@@ -219,4 +224,8 @@ public class CarServiceRequest {
 
     @Column(columnDefinition = "TEXT")
     private String cancellationOtherReason;
-        }
+
+    @Column(length = 250)
+    private String generalNote;
+
+}

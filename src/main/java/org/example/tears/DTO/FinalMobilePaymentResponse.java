@@ -16,4 +16,13 @@ public class FinalMobilePaymentResponse {
     private String currency;
 
     private String status;
+
+    // ملخص الدفع الموحد (اختياري، لا يغيّر الحقول السابقة)
+    @com.fasterxml.jackson.annotation.JsonInclude(com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL)
+    private PaymentSummaryDto payment;
+
+    public FinalMobilePaymentResponse(Integer paymentAttemptId, String givenId, Integer amount, String currency,
+                                      String status) {
+        this(paymentAttemptId, givenId, amount, currency, status, null);
+    }
 }

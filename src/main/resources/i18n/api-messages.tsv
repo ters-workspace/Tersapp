@@ -1,0 +1,560 @@
+# Tears API messages catalog: KEY<TAB>Arabic<TAB>English
+# Keys are stable identifiers for the frontend: never rename an existing key.
+# Placeholders {0},{1}.. match dynamic parts of messages built in code.
+UNAUTHENTICATED	يجب تسجيل الدخول	You must log in
+ACCESS_DENIED	ليس لديك صلاحية لتنفيذ هذه العملية	You do not have permission to perform this operation
+VALIDATION_ERROR	البيانات المدخلة غير صحيحة	Validation Error
+INTERNAL_ERROR	حدث خطأ غير متوقع، يرجى المحاولة لاحقًا	An unexpected error occurred, please try again later
+INVALID_REQUEST_BODY	صيغة البيانات المرسلة غير صحيحة	The request body is invalid
+MISSING_PARAMETER	المعامل المطلوب غير موجود: {0}	Required parameter is missing: {0}
+MISSING_HEADER	الترويسة المطلوبة غير موجودة: {0}	Required header is missing: {0}
+INVALID_PARAMETER_TYPE	نوع المعامل غير صحيح: {0}	Invalid parameter type: {0}
+METHOD_NOT_ALLOWED	طريقة الطلب غير مدعومة لهذا المسار	The request method is not supported for this endpoint
+UNSUPPORTED_MEDIA_TYPE	نوع المحتوى غير مدعوم	The content type is not supported
+FILE_TOO_LARGE	حجم الملف يتجاوز الحد المسموح	The file size exceeds the allowed limit
+DATA_CONFLICT	تعذر حفظ البيانات لتعارضها مع بيانات موجودة	The data conflicts with existing data and could not be saved
+CONCURRENT_UPDATE	تم تعديل البيانات من عملية أخرى، يرجى المحاولة مرة أخرى	The data was modified by another operation, please try again
+ENDPOINT_NOT_FOUND	المسار غير موجود	Endpoint not found
+INVALID_DATA	البيانات المرسلة غير صحيحة	The submitted data is invalid
+FIELD_REQUIRED	هذا الحقل مطلوب	This field is required
+FIELD_INVALID	قيمة الحقل غير صحيحة	The field value is invalid
+ACCESS_TOKEN_INVALID	رمز الدخول غير صالح	The access token is invalid
+ACCESS_TOKEN_EXPIRED	انتهت صلاحية رمز الدخول	The access token has expired
+WALLET_TEST_DEPOSIT_ADMIN_ONLY	الإيداع التجريبي في المحفظة متاح للأدمن فقط	Test wallet deposit is available to admins only
+WALLET_TOPUP_NOT_FOUND	عملية شحن المحفظة غير موجودة	Wallet top-up attempt not found
+PAYMENT_ALREADY_IN_PROGRESS	يوجد طلب دفع بنفس المرجع قيد التنفيذ أو مكتمل	A payment with the same reference is in progress or completed
+PAYMENT_COMPLETED_BY_COUPON	تم السداد بالكامل باستخدام الكوبون	Fully paid with the coupon
+CHAT_MESSAGE_EMPTY	لا يمكن إرسال رسالة فارغة	An empty message cannot be sent
+CHAT_MESSAGE_TOO_LONG	الرسالة طويلة جدًا (الحد 4000 حرف)	The message is too long (limit 4000 characters)
+CHAT_ROOM_CLOSED	المحادثة مغلقة	The conversation is closed
+CHAT_ROOM_REQUIRED	رقم المحادثة مطلوب	The conversation id is required
+CHAT_MESSAGE_ALREADY_DELETED	الرسالة محذوفة مسبقًا	The message is already deleted
+CHAT_MESSAGE_DELETED_TEXT	تم حذف هذه الرسالة	This message was deleted
+CHAT_MESSAGE_TYPE_INVALID	نوع الرسالة غير صحيح	Invalid message type
+ADMIN_NOT_FOUND	الأدمن غير موجود	Admin not found
+ADMIN_NOT_FOUND_LEGACY	الأدمن غير موجود	Admin not found	Admin غير موجود
+CAR_NOT_FOUND	السيارة غير موجودة	Car not found
+EMPLOYEE_NOT_FOUND	الموظف غير موجود	Employee not found
+INVALID_OTP	رمز التحقق غير صحيح	Invalid OTP
+INVALID_AMOUNT	المبلغ غير صحيح	Invalid amount
+NOT_CUSTOMER	هذه العملية للعملاء فقط	Not a customer
+NOTIFICATION_NOT_FOUND	الإشعار غير موجود	Notification not found
+REQUEST_NOT_FOUND	الطلب غير موجود	Request not found
+TICKET_NOT_FOUND	التذكرة غير موجودة	Ticket not found
+UNAUTHORIZED	غير مصرح	Unauthorized
+USER_NOT_FOUND	المستخدم غير موجود	User not found
+WARRANTY_REQUEST_NOT_FOUND	طلب الضمان غير موجود	Warranty request not found
+SAVED_IMAGES_OF	{0} الصور المحفوظة: {1} من {2}	{0} Saved images: {1} of {2}
+MUST_BE_BETWEEN_AND_CHARACTERS	{0} يجب أن تكون من {1} إلى {2} حرف	{0} must be between {1} and {2} characters
+MAXIMUM_DISCOUNT_CANNOT_BE_NEGATIVE	أقصى خصم لا يمكن أن يكون سالبا	Maximum discount cannot be negative
+MINIMUM_WITHDRAWAL_AMOUNT_IS_SAR_1	أقل مبلغ للسحب 1 ريال	Minimum withdrawal amount is SAR 1
+PARTS_WERE_ALREADY_SENT_FOR_PURCHASE	أُرسلت القطع للشراء مسبقًا	Parts were already sent for purchase
+THIS_REPORT_S_PARTS_WERE_ALREADY_SENT_FOR_PURCHASE	أُرسلت قطع هذا التقرير للشراء مسبقًا	This report's parts were already sent for purchase
+ONLY_MAINTENANCE_EMPLOYEE_CAN_CREATE_TICKETS	إنشاء التذاكر خاص بموظف الصيانة	Only the maintenance employee can create tickets
+PART_NAME_IS_REQUIRED	اسم القطعة مطلوب	Part name is required
+THE_CUSTOMER_APPROVED_CURRENT_REPORT_NEW_VERSION_CANNOT_BE	اعتمد العميل التقرير الحالي؛ لا يمكن إنشاء إصدار جديد	The customer approved the current report; a new version cannot be created
+THE_CUSTOMER_APPROVED_REPORT_PARTS_CANNOT_BE_MODIFIED	اعتمد العميل التقرير؛ لا يمكن تعديل القطع	The customer approved the report; parts cannot be modified
+THE_PURCHASE_TASK_IS_ALREADY_COMPLETED	اكتملت مهمة الشراء مسبقًا	The purchase task is already completed
+LABOR_COST_MUST_BE_GREATER_THAN_0	الأجور يجب أن تكون أعلى من 0	Labor cost must be greater than 0
+PRIORITY_IS_REQUIRED	الأولوية مطلوبة	Priority is required
+COORDINATES_ARE_REQUIRED	الإحداثيات مطلوبة	Coordinates are required
+REPORT_NOT_FOUND	التقرير غير موجود	Report not found
+THE_REPORT_IS_BEING_UPDATED_BY_MAINTENANCE_EMPLOYEE_AND	التقرير قيد التحديث من موظف الصيانة ولم يُرسل بعد	The report is being updated by the maintenance employee and has not been sent yet
+THE_REPORT_DOES_NOT_BELONG_TO_THIS_REQUEST	التقرير لا يتبع هذا الطلب	The report does not belong to this request
+RATING_MUST_BE_BETWEEN_1_AND_5	التقييم يجب أن يكون من 1 إلى 5	Rating must be between 1 and 5
+STATUS_IS_REQUIRED	الحالة مطلوبة	Status is required
+MINIMUM_ORDER_AMOUNT_CANNOT_BE_NEGATIVE	الحد الأدنى للطلب لا يمكن أن يكون سالبا	Minimum order amount cannot be negative
+THE_ACCOUNT_IS_DISABLED	الحساب معطل	The account is disabled
+FIXED_DISCOUNT_MUST_BE_GREATER_THAN_ZERO	الخصم الثابت يجب أن يكون أكبر من صفر	Fixed discount must be greater than zero
+MESSAGE_NOT_FOUND	الرسالة غير موجودة	Message not found
+THE_CAR_DOES_NOT_BELONG_TO_USER	السيارة لا تنتمي للمستخدم	The car does not belong to the user
+THE_IMAGE_IS_NOT_AMONG_THIS_REQUEST_S_RECEIVING	الصورة غير موجودة في صور استلام هذا الطلب	The image is not among this request's receiving images
+THE_REQUEST_IS_NOT_ASSIGNED_TO_YOU	الطلب غير مسند لك	The request is not assigned to you
+THE_REQUEST_IS_NOT_AWAITING_PRICING	الطلب ليس بانتظار التسعير	The request is not awaiting pricing
+THE_REQUEST_IS_NOT_IN_PRICING_STAGE	الطلب ليس في مرحلة التسعير	The request is not in the pricing stage
+THE_REQUEST_IS_NOT_IN_PARTS_PURCHASE_STAGE	الطلب ليس في مرحلة شراء القطع	The request is not in the parts purchase stage
+THE_REQUEST_IS_CANCELLED	الطلب ملغي	The request is cancelled
+THE_REQUEST_IS_ALREADY_CANCELLED	الطلب ملغي مسبقًا	The request is already cancelled
+CUSTOMER_NOT_FOUND	العميل غير موجود	Customer not found
+TITLE_IS_REQUIRED	العنوان مطلوب	Title is required
+THE_INVOICE_IS_NOT_PAID_AT_PAYMENT_PROVIDER	الفاتورة غير مدفوعة لدى مزود الدفع	The invoice is not paid at the payment provider
+INVOICE_NOT_FOUND	الفاتورة غير موجودة	Invoice not found
+DECISION_IS_REQUIRED	القرار مطلوب	Decision is required
+PART_IS_IN_ONGOING_PAYMENT_IT_CANNOT_BE_MODIFIED	القطعة "{0}" ضمن عملية دفع قائمة؛ لا يمكن تعديلها الآن	Part "{0}" is in an ongoing payment; it cannot be modified now
+PART_IS_IN_ONGOING_PAYMENT_ITS_DECISION_CANNOT_BE	القطعة "{0}" ضمن عملية دفع قائمة؛ لا يمكن تغيير قرارها الآن	Part "{0}" is in an ongoing payment; its decision cannot be changed now
+PART_IS_PAID_IT_CANNOT_BE_MODIFIED_DELETED_OR	القطعة "{0}" مدفوعة؛ لا يمكن تعديلها أو حذفها أو إعادة تسعيرها	Part "{0}" is paid; it cannot be modified, deleted or repriced
+PART_IS_PAID_ITS_PRICE_CANNOT_BE_CHANGED	القطعة "{0}" مدفوعة؛ لا يمكن تغيير سعرها	Part "{0}" is paid; its price cannot be changed
+PART_IS_PAID_ITS_DECISION_CANNOT_BE_CHANGED	القطعة "{0}" مدفوعة؛ لا يمكن تغيير قرارها	Part "{0}" is paid; its decision cannot be changed
+PART_NOT_FOUND	القطعة غير موجودة	Part not found
+THE_PART_DOES_NOT_BELONG_TO_SELECTED_REPORT	القطعة لا تتبع التقرير المحدد	The part does not belong to the selected report
+THE_PART_DOES_NOT_BELONG_TO_THIS_REPORT	القطعة لا تتبع هذا التقرير	The part does not belong to this report
+THE_PART_DOES_NOT_BELONG_TO_THIS_REQUEST	القطعة لا تتبع هذا الطلب	The part does not belong to this request
+INVALID_QUANTITY	الكمية غير صحيحة	Invalid quantity
+A_PERSONAL_COUPON_APPLIES_TO_ONE_STAGE_SERVICE_OR	الكوبون الشخصي لمرحلة واحدة: SERVICE (الخدمة) أو REPORT (التقرير)	A personal coupon applies to one stage: SERVICE or REPORT
+A_PERSONAL_COUPON_REQUIRES_SPECIFIC_CUSTOMER_ELIGIBLECUSTOMERIDS	الكوبون الشخصي يحتاج عميلًا محددًا (eligibleCustomerIds)	A personal coupon requires a specific customer (eligibleCustomerIds)
+THE_COUPON_IS_NOT_AVAILABLE	الكوبون غير متاح	The coupon is not available
+COUPON_NOT_FOUND	الكوبون غير موجود	Coupon not found
+THE_COUPON_HAS_EXPIRED	الكوبون منتهي	The coupon has expired
+THE_COUPON_ALREADY_EXISTS	الكوبون موجود مسبقًا	The coupon already exists
+AMOUNT_IS_REQUIRED	المبلغ مطلوب	Amount is required
+AMOUNT_MUST_BE_GREATER_THAN_ZERO	المبلغ يجب أن يكون أكبر من صفر	Amount must be greater than zero
+CONVERSATION_NOT_FOUND	المحادثة غير موجودة	Conversation not found
+WALLET_NOT_FOUND	المحفظة غير موجودة	Wallet not found
+THE_REQUESTED_STAGE_MUST_BE_BEFORE_REQUEST_S_CURRENT	المرحلة المطلوبة يجب أن تكون قبل المرحلة الحالية للطلب	The requested stage must be before the request's current stage
+GENERAL_NOTE_IS_REQUIRED	الملاحظة العامة مطلوبة	General note is required
+GENERAL_NOTE_MUST_BE_BETWEEN_10_AND_250_CHARACTERS	الملاحظة العامة يجب أن تكون من 10 إلى 250 حرف	General note must be between 10 and 250 characters
+THE_NOTE_IS_TOO_LONG	الملاحظة طويلة جدًا	The note is too long
+THE_NOTE_MUST_NOT_EXCEED_500_CHARACTERS	الملاحظة لا تتجاوز 500 حرف	The note must not exceed 500 characters
+NOTE_IS_REQUIRED	الملاحظة مطلوبة	Note is required
+LOCATION_NOT_FOUND	الموقع غير موجود	Location not found
+THE_LOCATION_DOES_NOT_BELONG_TO_USER	الموقع لا يخص المستخدم	The location does not belong to the user
+DESCRIPTION_IS_REQUIRED	الوصف مطلوب	Description is required
+INVALID_STATUS_TRANSITION	انتقال حالة غير صحيح	Invalid status transition
+INVALID_TRANSITION	انتقال غير صحيح	Invalid transition
+THIS_COUPON_HAS_REACHED_ITS_USAGE_LIMIT	انتهت استخدامات هذا الكوبون	This coupon has reached its usage limit
+THE_RESET_CODE_HAS_EXPIRED	انتهت صلاحية رمز إعادة التعيين	The reset code has expired
+THE_WARRANTY_PERIOD_HAS_ENDED	انتهت فترة الضمان	The warranty period has ended
+AFTER_RECEIVING_CAR_INSPECTION_MUST_START	بعد استلام السيارة، يجب بدء الفحص	After receiving the car, inspection must start
+AFTER_REPAIR_CAR_MUST_MOVE_TO_TESTING	بعد الإصلاح يجب الانتقال للتجربة	After repair, the car must move to testing
+AFTER_TESTING_CAR_MUST_BE_PREPARED_FOR_DELIVERY	بعد التجربة يجب تجهيز السيارة للتسليم	After testing, the car must be prepared for delivery
+AFTER_INSPECTION_REPAIR_MUST_START	بعد الفحص يجب بدء الإصلاح	After inspection, repair must start
+AFTER_PURCHASING_PARTS_REPAIR_MUST_START	بعد شراء القطع يجب بدء الإصلاح	After purchasing parts, repair must start
+SOME_OF_SELECTED_CUSTOMERS_WERE_NOT_FOUND	بعض العملاء المحددين غير موجودين	Some of the selected customers were not found
+INVALID_LOGIN_CREDENTIALS	بيانات الدخول غير صحيحة	Invalid login credentials
+PRICING_NEW_PARTS_IS_PRICING_EMPLOYEE_S_RESPONSIBILITY	تسعير القطع الجديدة من مسؤولية موظف التسعير	Pricing new parts is the pricing employee's responsibility
+COULD_NOT_VERIFY_CUSTOMER_S_COUPON_USAGE	تعذر التحقق من استخدام الكوبون للعميل	Could not verify the customer's coupon usage
+COULD_NOT_RETRIEVE_INVOICE_DETAILS	تعذر الحصول على بيانات الفاتورة	Could not retrieve the invoice details
+COULD_NOT_FIND_ORIGINAL_PAYMENT	تعذر العثور على عملية الدفع الأصلية	Could not find the original payment
+COULD_NOT_SAVE_INVOICE_FILE	تعذر حفظ ملف الفاتورة	Could not save the invoice file
+COULD_NOT_READ_INVOICE_FILE	تعذر قراءة ملف الفاتورة	Could not read the invoice file
+THE_REPORT_WAS_SENT_TO_CUSTOMER	تم إرسال التقرير للعميل	The report was sent to the customer
+THE_REPORT_WAS_ALREADY_SENT	تم إرسال التقرير مسبقاً	The report was already sent
+MESSAGE_SENT	تم إرسال الرسالة	Message sent
+PARTS_WERE_SENT_TO_PRICING_EMPLOYEE	تم إرسال القطع للمسعّر	Parts were sent to the pricing employee
+PARTS_WERE_SENT_TO_PRICING_EMPLOYEE_FOR_PURCHASE	تم إرسال القطع لموظف التسعير للشراء	Parts were sent to the pricing employee for purchase
+THE_PRICING_REPORT_WAS_SENT_TO_CUSTOMER	تم إرسال تقرير التسعير للعميل	The pricing report was sent to the customer
+VERIFICATION_CODE_SENT	تم إرسال رمز التحقق	Verification code sent
+MODIFICATION_REQUEST_SENT	تم إرسال طلب التعديل	Modification request sent
+WITHDRAWAL_REQUEST_SENT	تم إرسال طلب السحب	Withdrawal request sent
+WARRANTY_REQUEST_SENT	تم إرسال طلب الضمان	Warranty request sent
+REPAIR_INVOICE_ATTACHED	تم إرفاق فاتورة الإصلاح	Repair invoice attached
+PURCHASE_INVOICE_ATTACHED	تم إرفاق فاتورة الشراء	Purchase invoice attached
+REQUEST_ASSIGNED_SUCCESSFULLY	تم إسناد الطلب بنجاح	Request assigned successfully
+REQUEST_ASSIGNED_SUCCESSFULLY_TEST_MODE	تم إسناد الطلب بنجاح (Test Mode)	Request assigned successfully (Test Mode)
+REQUEST_ASSIGNED_TO_PRICING_EMPLOYEE_SUCCESSFULLY	تم إسناد الطلب لموظف التسعير بنجاح	Request assigned to the pricing employee successfully
+REQUEST_CANCELLED	تم إلغاء الطلب	Request cancelled
+PAYMENT_ATTEMPT_CANCELLED	تم إلغاء محاولة الدفع	Payment attempt cancelled
+TICKET_CREATED	تم إنشاء التذكرة	Ticket created
+REPORT_CREATED	تم إنشاء التقرير	Report created
+A_WARRANTY_REQUEST_WAS_ALREADY_CREATED	تم إنشاء طلب ضمان مسبقاً	A warranty request was already created
+PRICING_FINISHED_AND_REPORT_CREATED	تم إنهاء التسعير وإنشاء التقرير	Pricing finished and report created
+PURCHASE_FINISHED_AND_REQUEST_RETURNED_TO_MAINTENANCE_EMPLOYEE	تم إنهاء الشراء وإعادة الطلب لموظف الصيانة	Purchase finished and request returned to the maintenance employee
+PRICING_EMPLOYEE_SELECTED	تم اختيار موظف التسعير	Pricing employee selected
+THE_CAR_PICKUP_APPOINTMENT_WAS_ALREADY_SELECTED	تم اختيار موعد استلام السيارة مسبقاً	The car pickup appointment was already selected
+THE_DELIVERY_APPOINTMENT_WAS_ALREADY_SELECTED	تم اختيار موعد التسليم مسبقاً	The delivery appointment was already selected
+THE_WARRANTY_DELIVERY_APPOINTMENT_WAS_ALREADY_SELECTED	تم اختيار موعد تسليم الضمان مسبقاً	The warranty delivery appointment was already selected
+THE_RESET_CODE_WAS_ALREADY_USED	تم استخدام رمز إعادة التعيين	The reset code was already used
+THIS_COUPON_HAS_ALREADY_BEEN_USED	تم استخدام هذا الكوبون مسبقًا	This coupon has already been used
+THE_REQUEST_AMOUNT_WAS_ALREADY_REFUNDED	تم استرداد مبلغ الطلب مسبقًا	The request amount was already refunded
+THIS_REQUEST_S_AMOUNT_WAS_ALREADY_REFUNDED	تم استرداد مبلغ هذا الطلب مسبقًا	This request's amount was already refunded
+THE_TICKET_WAS_TAKEN_BY_ANOTHER_EMPLOYEE	تم استلام التذكرة بواسطة موظف آخر	The ticket was taken by another employee
+THE_CAR_WAS_RECEIVED_FOR_WARRANTY_REQUEST	تم استلام السيارة لطلب الضمان	The car was received for the warranty request
+ASSIGNED	تم الإسناد	Assigned
+COUPONS_SEARCHED	تم البحث في الكوبونات	Coupons searched
+CODE_VERIFIED	تم التحقق من الرمز	Code verified
+PAID_AT_PAYMENT_PROVIDER_IT_WILL_BE_CONFIRMED_AUTOMATICALLY	تم الدفع لدى مزود الدفع وسيُؤكَّد تلقائيًا	Paid at the payment provider; it will be confirmed automatically
+ALREADY_PAID_IT_CANNOT_BE_CANCELLED	تم السداد مسبقاً؛ لا يمكن الإلغاء	Already paid; it cannot be cancelled
+THE_MAXIMUM_NUMBER_OF_ADDITIONAL_IMAGES_WAS_REACHED	تم الوصول للحد الأقصى للصور الإضافية	The maximum number of additional images was reached
+PRICING_STARTED	تم بدء التسعير	Pricing started
+CAR_RECEIPT_CONFIRMED	تم تأكيد استلام السيارة	Car receipt confirmed
+WITHDRAWAL_TRANSFER_CONFIRMED	تم تأكيد تحويل مبلغ السحب	Withdrawal transfer confirmed
+NOTIFICATION_UPDATED	تم تحديث الإشعار	Notification updated
+STATUS_UPDATED_SUCCESSFULLY	تم تحديث الحالة بنجاح	Status updated successfully
+PART_UPDATED	تم تحديث القطعة	Part updated
+RESPONSIBLE_EMPLOYEE_UPDATED	تم تحديث الموظف المسؤول	Responsible employee updated
+ALL_NOTIFICATIONS_UPDATED	تم تحديث جميع الإشعارات	All notifications updated
+TICKET_STATUS_UPDATED	تم تحديث حالة التذكرة	Ticket status updated
+MESSAGES_STATUS_UPDATED	تم تحديث حالة الرسائل	Messages status updated
+REQUEST_STATUS_UPDATED_BY_ADMINISTRATION	تم تحديث حالة الطلب إدارياً	Request status updated by the administration
+WARRANTY_REQUEST_STATUS_UPDATED	تم تحديث حالة طلب الضمان	Warranty request status updated
+LEGACY_CHAT_ROOMS_UPDATED	تم تحديث غرف المحادثات القديمة	Legacy chat rooms updated
+PRICING_EMPLOYEE_UPDATED	تم تحديث موظف التسعير	Pricing employee updated
+DELIVERY_APPOINTMENT_SET	تم تحديد موعد التسليم	Delivery appointment set
+BALANCE_TRANSFERRED_TO_WALLET	تم تحويل الرصيد إلى المحفظة	Balance transferred to the wallet
+DEVICE_REGISTERED	تم تسجيل الجهاز	Device registered
+PARTS_RECORDED_SUCCESSFULLY	تم تسجيل القطع بنجاح	Parts recorded successfully
+PART_MODIFIED_SUCCESSFULLY	تم تعديل القطعة بنجاح	Part modified successfully
+PASSWORD_CHANGED_SUCCESSFULLY	تم تغيير كلمة المرور بنجاح	Password changed successfully
+ADMIN_PASSWORD_CHANGED	تم تغيير كلمة مرور الأدمن	Admin password changed
+THE_REQUEST_WAS_ALREADY_RATED	تم تقييم الطلب مسبقاً	The request was already rated
+REQUEST_STATISTICS_RETRIEVED	تم جلب إحصائيات الطلبات	Request statistics retrieved
+COUPON_STATISTICS_RETRIEVED	تم جلب إحصائيات الكوبونات	Coupon statistics retrieved
+DASHBOARD_STATISTICS_RETRIEVED	تم جلب إحصائيات لوحة التحكم	Dashboard statistics retrieved
+COUPON_USAGES_RETRIEVED	تم جلب استخدامات الكوبون	Coupon usages retrieved
+REGISTERED_DEVICES_RETRIEVED	تم جلب الأجهزة المسجلة	Registered devices retrieved
+TICKETS_RETRIEVED	تم جلب التذاكر	Tickets retrieved
+TICKET_RETRIEVED	تم جلب التذكرة	Ticket retrieved
+TIMELINE_RETRIEVED	تم جلب التسلسل الزمني	Timeline retrieved
+REPORT_RETRIEVED	تم جلب التقرير	Report retrieved
+MESSAGES_RETRIEVED	تم جلب الرسائل	Messages retrieved
+IMAGE_RETRIEVED	تم جلب الصورة	Image retrieved
+INVOICE_RETRIEVED	تم جلب الفاتورة	Invoice retrieved
+INVOICES_RETRIEVED	تم جلب الفواتير	Invoices retrieved
+PARTS_RETRIEVED	تم جلب القطع	Parts retrieved
+COUPONS_RETRIEVED	تم جلب الكوبونات	Coupons retrieved
+CONVERSATIONS_RETRIEVED	تم جلب المحادثات	Conversations retrieved
+CONVERSATION_RETRIEVED	تم جلب المحادثة	Conversation retrieved
+SUMMARY_RETRIEVED	تم جلب الملخص	Summary retrieved
+EMPLOYEES_RETRIEVED	تم جلب الموظفين	Employees retrieved
+RESULTS_RETRIEVED	تم جلب النتائج	Results retrieved
+DASHBOARD_DATA_RETRIEVED	تم جلب بيانات لوحة التحكم	Dashboard data retrieved
+WARRANTY_REQUEST_DETAILS_RETRIEVED	تم جلب تفاصيل طلب الضمان	Warranty request details retrieved
+PARTS_STATUS_RETRIEVED	تم جلب حالة القطع	Parts status retrieved
+BALANCE_TRANSACTIONS_RETRIEVED	تم جلب حركات الرصيد	Balance transactions retrieved
+COUPON_BALANCE_TRANSACTIONS_RETRIEVED	تم جلب حركات رصيد الكوبونات	Coupon balance transactions retrieved
+PRICING_CYCLES_RETRIEVED	تم جلب دورات التسعير	Pricing cycles retrieved
+REQUEST_CYCLES_RETRIEVED	تم جلب دورات الطلب	Request cycles retrieved
+CUSTOMER_BALANCE_RETRIEVED	تم جلب رصيد العميل	Customer balance retrieved
+COUPON_BALANCE_RETRIEVED	تم جلب رصيد الكوبونات	Coupon balance retrieved
+REPORTS_HISTORY_RETRIEVED	تم جلب سجل التقارير	Reports history retrieved
+PARTS_CHANGES_HISTORY_RETRIEVED	تم جلب سجل تعديلات القطع	Parts changes history retrieved
+WARRANTY_STATUS_HISTORY_RETRIEVED	تم جلب سجل حالات الضمان	Warranty status history retrieved
+WARRANTY_IMAGES_RETRIEVED	تم جلب صور الضمان	Warranty images retrieved
+WITHDRAWAL_REQUESTS_RETRIEVED	تم جلب طلبات السحب	Withdrawal requests retrieved
+TICKET_COUNTERS_RETRIEVED	تم جلب عدادات التذاكر	Ticket counters retrieved
+YOUR_COUPONS_RETRIEVED	تم جلب كوبوناتك	Your coupons retrieved
+PURCHASE_TASK_RETRIEVED	تم جلب مهمة الشراء	Purchase task retrieved
+PRICING_EMPLOYEES_RETRIEVED	تم جلب موظفي التسعير	Pricing employees retrieved
+IMAGE_DELETED	تم حذف الصورة	Image deleted
+PART_DELETED	تم حذف القطعة	Part deleted
+PART_DELETED_SUCCESSFULLY	تم حذف القطعة بنجاح	Part deleted successfully
+LOCATION_DELETED_SUCCESSFULLY	تم حذف الموقع بنجاح	Location deleted successfully
+PRICING_SAVED	تم حفظ التسعير	Pricing saved
+REPORT_REJECTED	تم رفض التقرير	Report rejected
+WITHDRAWAL_REQUEST_REJECTED_AND_AMOUNT_RETURNED_TO_BALANCE	تم رفض طلب السحب وإرجاع المبلغ للرصيد	Withdrawal request rejected and the amount returned to the balance
+WARRANTY_REQUEST_REJECTED	تم رفض طلب الضمان	Warranty request rejected
+FILE_UPLOADED	تم رفع الملف	File uploaded
+CONVERSATION_OPENED	تم فتح المحادثة	Conversation opened
+WARRANTY_REQUEST_ACCEPTED	تم قبول طلب الضمان	Warranty request accepted
+PARTS_ADDED	تمت إضافة القطع	Parts added
+THE_REPORT_WAS_ALREADY_PROCESSED	تمت معالجة التقرير مسبقاً	The report was already processed
+THE_REQUEST_WAS_ALREADY_PROCESSED	تمت معالجة الطلب مسبقاً	The request was already processed
+THE_WITHDRAWAL_REQUEST_WAS_ALREADY_PROCESSED	تمت معالجة طلب السحب مسبقًا	The withdrawal request was already processed
+THERE_IS_IN_APP_PAYMENT_IN_PROGRESS_FOR_THESE	توجد عملية دفع قائمة داخل التطبيق لهذه القطع؛ أكملها أو انتظر انتهاء صلاحيتها	There is an in-app payment in progress for these parts; complete it or wait for it to expire
+THERE_IS_PAYMENT_IN_PROGRESS_FOR_SOME_PARTS_COMPLETE	توجد عملية دفع قائمة لبعض القطع؛ أكملها أو انتظر انتهاء صلاحيتها ثم أعد المحاولة	There is a payment in progress for some parts; complete it or wait for it to expire, then try again
+THERE_IS_PAYMENT_IN_PROGRESS_FOR_THESE_PARTS_COMPLETE	توجد عملية دفع قائمة لهذه القطع؛ أكملها أو انتظر انتهاء صلاحيتها	There is a payment in progress for these parts; complete it or wait for it to expire
+THERE_IS_PAYMENT_IN_PROGRESS_COMPLETE_IT_OR_WAIT	توجد عملية دفع قائمة؛ أكملها أو انتظر انتهاء صلاحيتها ثم أعد المحاولة	There is a payment in progress; complete it or wait for it to expire, then try again
+THERE_IS_OPEN_PAYMENT_INVOICE_FOR_THESE_PARTS_COMPLETE	توجد فاتورة دفع قائمة لهذه القطع؛ أكملها أو انتظر انتهاء صلاحيتها	There is an open payment invoice for these parts; complete it or wait for it to expire
+THERE_ARE_UNPRICED_PARTS_SEND_THEM_TO_PRICING_EMPLOYEE	توجد قطع غير مسعّرة؛ أرسلها لموظف التسعير أولاً	There are unpriced parts; send them to the pricing employee first
+PAGE_SIZE_MUST_BE_BETWEEN_1_AND_100	حجم الصفحة يجب أن يكون بين 1 و100	Page size must be between 1 and 100
+IMAGE_SIZE_MUST_NOT_EXCEED_10MB	حجم الصورة لا يجب أن يتجاوز 10MB	Image size must not exceed 10MB
+THE_INVOICE_SIZE_EXCEEDS_10MB	حجم الفاتورة يتجاوز 10 ميجابايت	The invoice size exceeds 10MB
+FILE_SIZE_MUST_NOT_EXCEED_10MB	حجم الملف لا يجب أن يتجاوز 10MB	File size must not exceed 10MB
+SELECT_STAGE_TO_RETURN_TO	حدد المرحلة المطلوب الرجوع إليها	Select the stage to return to
+SELECT_COUPON_OWNER_OWNERCUSTOMERID	حدد صاحب الكوبون (ownerCustomerId)	Select the coupon owner (ownerCustomerId)
+SET_COUPON_OWNER_S_COMMISSION_REWARDTYPE_AND_REWARDVALUE	حدد عمولة صاحب الكوبون (rewardType و rewardValue)	Set the coupon owner's commission (rewardType and rewardValue)
+SELECT_ADMINISTRATION_DECISION_ACCEPT_OR_REJECT_RETURN_REQUEST	حدد قرار الإدارة: قبول أو رفض طلب الرجوع	Select the administration decision: accept or reject the return request
+SET_DISCOUNT_PERCENTAGE_OR_FIXED_DISCOUNT	حدد نسبة الخصم أو الخصم الثابت	Set the discount percentage or the fixed discount
+THE_CURRENT_PRICING_CYCLE_IS_NOT_COMPLETE	دورة التسعير الحالية لم تكتمل	The current pricing cycle is not complete
+INSUFFICIENT_COUPON_BALANCE	رصيد الكوبون غير كافٍ	Insufficient coupon balance
+INSUFFICIENT_WALLET_BALANCE	رصيد المحفظة غير كافي	Insufficient wallet balance
+WALLET_BALANCE_NOT_FOUND	رصيد المحفظة غير موجود	Wallet balance not found
+THE_FRIENDS_AND_FAMILY_COUPON_BALANCE_IS_FOR_IN	رصيد كوبون الأصدقاء والعائلة للاستخدام داخل التطبيق فقط ولا يمكن سحبه	The friends and family coupon balance is for in-app use only and cannot be withdrawn
+INVALID_IBAN_SA_FOLLOWED_BY_22_DIGITS	رقم الآيبان غير صحيح (SA متبوعًا بـ 22 رقمًا)	Invalid IBAN (SA followed by 22 digits)
+IBAN_IS_REQUIRED	رقم الآيبان مطلوب	IBAN is required
+THE_PHONE_NUMBER_IS_NOT_REGISTERED	رقم الجوال غير مسجل	The phone number is not registered
+THE_PHONE_NUMBER_IS_IN_USE	رقم الجوال مستخدم	The phone number is in use
+THE_PHONE_NUMBER_IS_ALREADY_IN_USE	رقم الجوال مستخدم مسبقا	The phone number is already in use
+INVALID_PAGE_NUMBER	رقم الصفحة غير صحيح	Invalid page number
+REQUEST_NUMBER_IS_REQUIRED	رقم الطلب مطلوب	Request number is required
+PART_NUMBER_IS_REQUIRED	رقم القطعة مطلوب	Part number is required
+PART_NUMBER_AND_DECISION_ARE_REQUIRED	رقم القطعة والقرار مطلوبان	Part number and decision are required
+PAYMENT_REFERENCE_NOT_FOUND	رقم عملية الدفع غير موجود	Payment reference not found
+INVALID_RESET_CODE	رمز إعادة التعيين غير صالح	Invalid reset code
+INVALID_VERIFICATION_CODE	رمز التحقق غير صحيح	Invalid verification code
+THE_RETURN_REASON_MUST_NOT_EXCEED_500_CHARACTERS	سبب الرجوع لا يتجاوز 500 حرف	The return reason must not exceed 500 characters
+THE_RETURN_REASON_IS_REQUIRED	سبب الرجوع مطلوب	The return reason is required
+THE_REJECTION_REASON_IS_REQUIRED	سبب الرفض مطلوب	The rejection reason is required
+INVALID_PART_PRICE	سعر القطعة غير صحيح	Invalid part price
+THANK_YOU_FOR_YOUR_RATING	شكراً لتقييمك	Thank you for your rating
+COUPON_OWNER_NOT_FOUND	صاحب الكوبون غير موجود	Coupon owner not found
+COUPON_OWNER_AND_COMMISSION_APPLY_TO_MARKETING_AND_FRIENDS	صاحب الكوبون والعمولة لكوبونات التسويق والأصدقاء والعائلة فقط	Coupon owner and commission apply to marketing and friends and family coupons only
+WITHDRAWAL_REQUEST_NOT_FOUND	طلب السحب غير موجود	Withdrawal request not found
+THE_WARRANTY_REQUEST_IS_ALREADY_IN_THIS_STATUS	طلب الضمان بالفعل في هذه الحالة	The warranty request is already in this status
+THE_WARRANTY_REQUEST_IS_NOT_ASSIGNED_TO_YOU	طلب الضمان غير مسند إليك	The warranty request is not assigned to you
+THE_WARRANTY_REQUEST_IS_NOT_IN_CAR_RECEIVING_STATUS	طلب الضمان ليس في حالة استلام السيارة	The warranty request is not in the car receiving status
+A_LEGACY_PAID_REQUEST_WITHOUT_PARTS_PAYMENT_RECORD_ADMINISTRATION	طلب قديم مدفوع بدون سجل دفع للقطع؛ يلزم مراجعة الإدارة قبل إضافة قطع أو إصدار تقرير جديد	A legacy paid request without a parts payment record; administration review is required before adding parts or issuing a new report
+A_LEGACY_PAID_REQUEST_WITHOUT_REPORT_PAYMENT_RECORD_ADMINISTRATION	طلب قديم مدفوع بدون سجل دفع مرتبط بالتقرير؛ يلزم مراجعة الإدارة قبل إضافة قطع جديدة	A legacy paid request without a report payment record; administration review is required before adding new parts
+A_PREVIOUSLY_PAID_REQUEST_WITHOUT_PARTS_PAYMENT_RECORD_ADMINISTRATION	طلب مدفوع سابقًا بدون سجل دفع للقطع؛ يلزم مراجعة الإدارة قبل اعتماد القطع أو دفعها	A previously paid request without a parts payment record; administration review is required before approving or paying parts
+UNREAD_NOTIFICATIONS_COUNT	عدد الإشعارات غير المقروءة	Unread notifications count
+USAGE_COUNT_CANNOT_BE_NEGATIVE	عدد الاستخدامات لا يمكن أن يكون سالبا	Usage count cannot be negative
+USAGE_LIMIT_MUST_BE_GREATER_THAN_ZERO	عدد مرات الاستخدام يجب أن يكون أكبر من صفر	Usage limit must be greater than zero
+PARTS_WERE_MODIFIED_AFTER_REPORT_WAS_ISSUED_THEY_CANNOT	عُدّلت القطع بعد إصدار التقرير؛ لا يمكن إرسالها للشراء	Parts were modified after the report was issued; they cannot be sent for purchase
+PARTS_WERE_MODIFIED_AFTER_REPORT_WAS_CREATED_CREATE_NEW	عُدّلت القطع بعد إنشاء التقرير؛ أنشئ إصدارًا جديدًا قبل الإرسال	Parts were modified after the report was created; create a new version before sending
+YOU_ARE_NOT_AUTHORIZED	غير مصرح لك	You are not authorized
+YOU_ARE_NOT_AUTHORIZED_TO_CREATE_TICKET_FOR_THIS	غير مصرح لك بإنشاء تذكرة لهذا الطلب	You are not authorized to create a ticket for this request
+YOU_ARE_NOT_AUTHORIZED_TO_VIEW_THIS_INVOICE	غير مصرح لك بالاطلاع على هذه الفاتورة	You are not authorized to view this invoice
+YOU_ARE_NOT_AUTHORIZED_TO_SEARCH_TICKETS	غير مصرح لك بالبحث في التذاكر	You are not authorized to search tickets
+YOU_ARE_NOT_AUTHORIZED_TO_ACCESS_THIS_CONVERSATION	غير مصرح لك بالدخول لهذه المحادثة	You are not authorized to access this conversation
+YOU_ARE_NOT_AUTHORIZED_TO_PERFORM_THIS_OPERATION	غير مصرح لك بتنفيذ العملية	You are not authorized to perform this operation
+YOU_ARE_NOT_AUTHORIZED_TO_DELETE_THIS_MESSAGE	غير مصرح لك بحذف الرسالة	You are not authorized to delete this message
+YOU_ARE_NOT_AUTHORIZED_TO_VIEW_THIS_TICKET	غير مصرح لك بعرض هذه التذكرة	You are not authorized to view this ticket
+YOU_ARE_NOT_AUTHORIZED_TO_PROCESS_WARRANTY_REQUESTS	غير مصرح لك بمعالجة طلبات الضمان	You are not authorized to process warranty requests
+NOT_FOUND	غير موجود	Not found
+THE_REPAIR_INVOICE_CAN_BE_ATTACHED_ONLY_DURING_REPAIRING	فاتورة الإصلاح تُرفق أثناء مرحلة «جاري الإصلاح» فقط	The repair invoice can be attached only during the "repairing" stage
+REFUND_FROM_PAYMENT_PROVIDER_FAILED	فشل استرداد المبلغ من Moyasar	Refund from the payment provider failed
+ADMINISTRATION_DECISION	قرار الإدارة: 	Administration decision:
+ACCEPT_OR_REJECT_DECISIONS_APPLY_ONLY_TO_TICKETS_RETURNING	قرار القبول أو الرفض خاص بتذاكر الرجوع إلى مرحلة سابقة	Accept or reject decisions apply only to tickets returning to a previous stage
+CONFLICTING_DECISIONS_FOR_SAME_PART_IN_SAME_REQUEST	قرارات متعارضة لنفس القطعة في نفس الطلب	Conflicting decisions for the same part in the same request
+NOTIFICATIONS_VALUE_IS_REQUIRED	قيمة الإشعارات مطلوبة	Notifications value is required
+COMMISSION_VALUE_CANNOT_BE_NEGATIVE	قيمة العمولة لا يمكن أن تكون سالبة	Commission value cannot be negative
+ALL_CURRENT_PARTS_ARE_PAID_THERE_ARE_NO_NEW	كل القطع الحالية مدفوعة؛ لا توجد قطع جديدة تحتاج قرار العميل	All current parts are paid; there are no new parts requiring the customer's decision
+THE_PASSWORDS_DO_NOT_MATCH	كلمتا المرور غير متطابقتين	The passwords do not match
+THERE_IS_NO_INITIAL_PAYMENT_TO_REFUND	لا توجد دفعة أولى لاستردادها	There is no initial payment to refund
+THERE_IS_NO_INITIAL_PAYMENT_ELIGIBLE_FOR_REFUND	لا توجد دفعة أولى مستحقة للاسترداد	There is no initial payment eligible for refund
+THERE_IS_NO_PAYMENT_LINKED_TO_INVOICE	لا توجد عملية دفع مرتبطة بالفاتورة	There is no payment linked to the invoice
+THERE_ARE_NO_PARTS_IN_REQUEST	لا توجد قطع في الطلب	There are no parts in the request
+THERE_ARE_NO_PARTS_TO_CREATE_REPORT	لا توجد قطع لإنشاء التقرير	There are no parts to create the report
+THERE_ARE_NO_APPROVED_UNPAID_PARTS_TO_PAY	لا توجد قطع معتمدة غير مدفوعة للدفع	There are no approved unpaid parts to pay
+THERE_ARE_NO_APPROVED_AND_PAID_PARTS_IN_THIS	لا توجد قطع معتمدة ومدفوعة في هذا التقرير تحتاج إلى شراء	There are no approved and paid parts in this report that need purchasing
+THERE_IS_NO_CONVERSATION	لا توجد محادثة	There is no conversation
+THERE_IS_NO_PURCHASE_TASK_FOR_THIS_REQUEST	لا توجد مهمة شراء لهذا الطلب	There is no purchase task for this request
+PARTS_CANNOT_BE_SENT_FOR_PURCHASE_AT_THIS_STAGE	لا يمكن إرسال القطع للشراء في هذه المرحلة	Parts cannot be sent for purchase at this stage
+PARTS_CANNOT_BE_SENT_FOR_PURCHASE_BEFORE_CUSTOMER_DECIDES	لا يمكن إرسال القطع للشراء قبل أن يقرر العميل كل القطع ويسدد القطع المعتمدة	Parts cannot be sent for purchase before the customer decides all parts and pays the approved ones
+A_REPORT_CANNOT_BE_SENT_WITHOUT_FINAL_PRICE	لا يمكن إرسال تقرير بدون سعر نهائي	A report cannot be sent without a final price
+THE_REQUEST_CANNOT_BE_CANCELLED_AFTER_CAR_IS_RECEIVED	لا يمكن إلغاء الطلب بعد استلام السيارة	The request cannot be cancelled after the car is received
+THE_REQUEST_CANNOT_BE_CANCELLED_AFTER_FINAL_PAYMENT	لا يمكن إلغاء الطلب بعد سداد الدفعة النهائية	The request cannot be cancelled after the final payment
+A_REQUEST_WHOSE_INITIAL_PAYMENT_WAS_NOT_PAID_CANNOT	لا يمكن إلغاء طلب لم يتم دفع الدفعة الأولى	A request whose initial payment was not paid cannot be cancelled
+THE_REPORT_CANNOT_BE_CREATED_BEFORE_PRICING_FINISHES_AND	لا يمكن إنشاء التقرير قبل انتهاء التسعير وعودة الطلب لموظف الصيانة	The report cannot be created before pricing finishes and the request returns to the maintenance employee
+A_WARRANTY_REQUEST_CANNOT_BE_CREATED	لا يمكن إنشاء طلب ضمان	A warranty request cannot be created
+THE_PURCHASE_CANNOT_BE_FINISHED_BEFORE_ATTACHING_AT_LEAST	لا يمكن إنهاء الشراء قبل إرفاق فاتورة شراء واحدة على الأقل	The purchase cannot be finished before attaching at least one purchase invoice
+THE_REQUEST_CANNOT_BE_FINISHED_BEFORE_CUSTOMER_SELECTS_DELIVERY	لا يمكن إنهاء الطلب قبل أن يحدد العميل موعد وطريقة التسليم	The request cannot be finished before the customer selects the delivery appointment and method
+THE_DELIVERY_APPOINTMENT_CANNOT_BE_SELECTED_NOW	لا يمكن اختيار موعد التسليم حالياً	The delivery appointment cannot be selected now
+AN_APPOINTMENT_CANNOT_BE_SELECTED_FOR_WARRANTY_REQUEST_NOW	لا يمكن اختيار موعد حالياً لطلب الضمان	An appointment cannot be selected for the warranty request now
+THE_PAYMENT_CANNOT_BE_REFUNDED_AFTER_FINAL_PAYMENT	لا يمكن استرداد الدفعة بعد سداد الدفعة النهائية	The payment cannot be refunded after the final payment
+CANNOT_MOVE_TO_TESTING_BEFORE_ATTACHING_REPAIR_INVOICE	لا يمكن الانتقال إلى «قيد التجربة» قبل إرفاق فاتورة الإصلاح	Cannot move to "testing" before attaching the repair invoice
+BOOKING_PAST_DATE_IS_NOT_ALLOWED	لا يمكن الحجز بتاريخ سابق	Booking a past date is not allowed
+BOOKING_ON_FRIDAY_IS_NOT_ALLOWED	لا يمكن الحجز يوم الجمعة	Booking on Friday is not allowed
+REPAIR_CANNOT_START_BEFORE_CUSTOMER_DECIDES_ALL_PARTS_AND	لا يمكن بدء الإصلاح قبل أن يقرر العميل كل القطع ويسدد القطع المعتمدة	Repair cannot start before the customer decides all parts and pays the approved ones
+REPAIR_CANNOT_START_BEFORE_PRICING_EMPLOYEE_FINISHES_PURCHASE_AND	لا يمكن بدء الإصلاح قبل أن يُنهي موظف التسعير الشراء ويرفق فاتورة الشراء	Repair cannot start before the pricing employee finishes the purchase and attaches the purchase invoice
+THE_CURRENT_WARRANTY_STATUS_CANNOT_BE_UPDATED	لا يمكن تحديث حالة الضمان الحالية	The current warranty status cannot be updated
+THIS_STATUS_CANNOT_BE_UPDATED	لا يمكن تحديث هذه الحالة	This status cannot be updated
+A_COPY_SAVED_IN_PREVIOUS_REPORT_CANNOT_BE_PRICED	لا يمكن تسعير نسخة محفوظة في تقرير سابق	A copy saved in a previous report cannot be priced
+THE_CAR_CANNOT_BE_DELIVERED_CUSTOMER_HAS_NOT_SELECTED	لا يمكن تسليم السيارة، العميل لم يحدد موقع وموعد التسليم	The car cannot be delivered; the customer has not selected a delivery location and appointment
+THE_PRICE_CANNOT_BE_MODIFIED_BEFORE_PRICING_FINISHES	لا يمكن تعديل السعر قبل انتهاء التسعير	The price cannot be modified before pricing finishes
+THE_REQUEST_CANNOT_BE_MODIFIED_AFTER_PAYMENT	لا يمكن تعديل الطلب بعد الدفع	The request cannot be modified after payment
+PARTS_CANNOT_BE_MODIFIED_AT_THIS_STAGE	لا يمكن تعديل القطع في هذه المرحلة	Parts cannot be modified at this stage
+PART_CANNOT_BE_MODIFIED_AFTER_ITS_PAYMENT_STARTED_OR	لا يمكن تعديل القطعة "{0}" بعد بدء دفعها أو سدادها	Part "{0}" cannot be modified after its payment started or was completed
+A_CANCELLED_REQUEST_CANNOT_BE_MODIFIED	لا يمكن تعديل طلب ملغي	A cancelled request cannot be modified
+REPORT_DECISIONS_OR_PAYMENT_CANNOT_BE_MODIFIED_AFTER_REPAIR	لا يمكن تعديل قرارات التقرير أو الدفع بعد بدء الإصلاح	Report decisions or payment cannot be modified after repair starts
+PURCHASING_PARTS_CANNOT_BE_SET_ADMINISTRATIVELY_IT_HAPPENS_WHEN	لا يمكن تعيين «جاري شراء القطع» إداريًا؛ تتم عبر إرسال موظف الصيانة القطع للشراء	"Purchasing parts" cannot be set administratively; it happens when the maintenance employee sends parts for purchase
+AN_UNFINISHED_REQUEST_CANNOT_BE_RATED	لا يمكن تقييم طلب غير منتهي	An unfinished request cannot be rated
+THE_IMAGE_CANNOT_BE_DELETED_AFTER_RECEIPT_IS_CONFIRMED	لا يمكن حذف الصورة بعد تأكيد الاستلام؛ يجب أن تبقى {0} صور أساسية على الأقل	The image cannot be deleted after receipt is confirmed; at least {0} main images must remain
+THE_COUPON_CANNOT_BE_DELETED_BECAUSE_IT_WAS_USED	لا يمكن حذف الكوبون لأنه مستخدم سابقًا، يمكنك تعطيله بدلًا من ذلك	The coupon cannot be deleted because it was used; you can disable it instead
+YOU_CANNOT_USE_COUPON_YOU_OWN	لا يمكنك استخدام كوبون تملكه	You cannot use a coupon you own
+YOU_CANNOT_MESSAGE_YOURSELF	لا يمكنك مراسلة نفسك	You cannot message yourself
+THERE_IS_NO_REPORT	لا يوجد تقرير	There is no report
+THERE_IS_NO_PRICING_REPORT	لا يوجد تقرير تسعير	There is no pricing report
+THERE_IS_NO_CURRENT_REPORT	لا يوجد تقرير حالي	There is no current report
+THERE_IS_NO_REPORT_FOR_THIS_EMPLOYEE_S_PRICING	لا يوجد تقرير لدورة تسعير هذا الموظف	There is no report for this employee's pricing cycle
+THERE_IS_NO_APPROVAL_REPORT_FOR_THIS_REQUEST_YET	لا يوجد تقرير موافقة لهذا الطلب بعد	There is no approval report for this request yet
+THERE_IS_NO_REPORT_CREATE_REPORT_FIRST	لا يوجد تقرير؛ أنشئ التقرير أولاً	There is no report; create the report first
+THERE_IS_NO_APPROVAL_RECORD_FOR_REPORT	لا يوجد سجل موافقة للتقرير	There is no approval record for the report
+THERE_IS_NO_PREVIOUS_TECHNICIAN_ASSIGNED_TO_THIS_REQUEST	لا يوجد فني سابق مسند لهذا الطلب	There is no previous technician assigned to this request
+THERE_IS_NO_APPROVAL_DECISION_FOR_REPORT	لا يوجد قرار موافقة للتقرير	There is no approval decision for the report
+THERE_IS_NO_AMOUNT_TO_PAY	لا يوجد مبلغ للدفع	There is no amount to pay
+THERE_IS_NO_AMOUNT_DUE_AFTER_APPLYING_DISCOUNT	لا يوجد مبلغ مستحق بعد تطبيق الخصم	There is no amount due after applying the discount
+THERE_IS_NO_PRICING_EMPLOYEE	لا يوجد موظف تسعير	There is no pricing employee
+THERE_IS_NO_PRICING_EMPLOYEE_LINKED_TO_THIS_REPORT	لا يوجد موظف تسعير مرتبط بهذا التقرير لاستكمال الشراء	There is no pricing employee linked to this report to complete the purchase
+THERE_ARE_NO_ACTIVE_PRICING_EMPLOYEES_IN_YOUR_CITY	لا يوجد موظفو تسعير نشطون في مدينتك	There are no active pricing employees in your city
+THE_EXPIRY_DATE_CANNOT_BE_EMPTY	لايمكن ترك تاريخ الانتهاء فارغا	The expiry date cannot be empty
+THE_COUPON_USAGE_LIMIT_CANNOT_BE_EMPTY	لايمكن ترك عدد مرات استخدام الكوبون فارغا	The coupon usage limit cannot be empty
+THE_COUPON_CODE_CANNOT_BE_EMPTY	لايمكن ترك كوبون الخصم فارغا	The coupon code cannot be empty
+THE_SERVICE_TYPE_CANNOT_BE_EMPTY	لايمكن ترك نوع الخدمة فارغا	The service type cannot be empty
+YOU_HAVE_OPEN_TICKET_FOR_THIS_REQUEST	لديك تذكرة مفتوحة لهذا الطلب	You have an open ticket for this request
+THIS_COUPON_IS_NOT_ACTIVE_YET	لم يبدأ تفعيل هذا الكوبون بعد	This coupon is not active yet
+NO_IMAGE_WAS_SENT	لم يتم إرسال أي صورة	No image was sent
+THE_PAYMENT_WAS_NOT_COMPLETED_PLEASE_TRY_AGAIN	لم يتم إكمال عملية الدفع، يرجى المحاولة مرة أخرى.	The payment was not completed, please try again.
+NO_COMPLETED_PAYMENT_WAS_FOUND	لم يتم العثور على عملية دفع مكتملة	No completed payment was found
+THE_REFUND_WAS_NOT_PERFORMED	لم يتم تنفيذ الاسترداد	The refund was not performed
+THE_IMAGE_WAS_NOT_SAVED	لم يتم حفظ الصورة	The image was not saved
+THE_CUSTOMER_HAS_NOT_SELECTED_CAR_PICKUP_APPOINTMENT	لم يحدد العميل موعد استلام السيارة	The customer has not selected a car pickup appointment
+THE_MINIMUM_ORDER_AMOUNT_WAS_NOT_REACHED	لم يصل الحد الادنى للمبلغ	The minimum order amount was not reached
+THE_PRICING_REPORT_HAS_NOT_BEEN_SENT_TO_CUSTOMER	لم يُرسل تقرير التسعير للعميل بعد	The pricing report has not been sent to the customer yet
+THIS_IS_NOT_YOUR_TICKET	ليست التذكرة الخاصة بك	This is not your ticket
+INVALID_REFUND_AMOUNT	مبلغ الاسترداد غير صحيح	Invalid refund amount
+INVALID_INITIAL_PAYMENT_AMOUNT	مبلغ الدفعة الأولى غير صحيح	Invalid initial payment amount
+THE_MAINTENANCE_EMPLOYEE_S_CITY_IS_NOT_SET	مدينة موظف الصيانة غير محددة	The maintenance employee's city is not set
+THE_TRANSFER_REFERENCE_IS_TOO_LONG	مرجع التحويل طويل جدًا	The transfer reference is too long
+THE_TRANSFER_REFERENCE_IS_REQUIRED	مرجع التحويل مطلوب	The transfer reference is required
+INVALID_FILE_PATH	مسار ملف غير صالح	Invalid file path
+THE_ADMINISTRATION_NOTE_MUST_NOT_EXCEED_500_CHARACTERS	ملاحظة الإدارة لا تتجاوز 500 حرف	The administration note must not exceed 500 characters
+THE_CUSTOMER_NOTE_MUST_NOT_EXCEED_500_CHARACTERS	ملاحظة العميل لا تتجاوز 500 حرف	The customer note must not exceed 500 characters
+PART_NOTE_IS_REQUIRED	ملاحظة القطعة مطلوبة	Part note is required
+THE_IMAGE_FILE_IS_EMPTY	ملف الصورة فارغ	The image file is empty
+INVOICE_FILE_NOT_FOUND	ملف الفاتورة غير موجود	Invoice file not found
+INVOICE_FILE_IS_REQUIRED	ملف الفاتورة مطلوب	Invoice file is required
+THE_PURCHASE_TASK_IS_NOT_ASSIGNED_TO_YOU	مهمة الشراء غير مسندة إليك	The purchase task is not assigned to you
+THE_PRICING_EMPLOYEE_IS_NOT_AVAILABLE	موظف التسعير غير متاح	The pricing employee is not available
+THE_PRICING_EMPLOYEE_IS_NOT_IN_YOUR_CITY_OR	موظف التسعير غير موجود في مدينتك أو غير نشط	The pricing employee is not in your city or is inactive
+DISCOUNT_PERCENTAGE_CANNOT_EXCEED_100	نسبة الخصم لا يمكن أن تتجاوز 100%	Discount percentage cannot exceed 100%
+DISCOUNT_PERCENTAGE_MUST_BE_GREATER_THAN_ZERO	نسبة الخصم يجب أن تكون أكبر من صفر	Discount percentage must be greater than zero
+COMMISSION_PERCENTAGE_CANNOT_EXCEED_100	نسبة العمولة لا يمكن أن تتجاوز 100%	Commission percentage cannot exceed 100%
+BALANCE_TYPE_IS_REQUIRED	نوع الرصيد مطلوب	Balance type is required
+BALANCE_TYPE_MUST_BE_MARKETING_OR_FRIENDS_FAMILY	نوع الرصيد يجب أن يكون MARKETING أو FRIENDS_FAMILY	Balance type must be MARKETING or FRIENDS_FAMILY
+UNSUPPORTED_INVOICE_TYPE_ALLOWED_PDF_JPG_PNG_OR_WEBP	نوع الفاتورة غير مدعوم؛ المسموح PDF أو JPG أو PNG أو WEBP	Unsupported invoice type; allowed: PDF, JPG, PNG or WEBP
+PROBLEM_TYPE_IS_REQUIRED	نوع المشكلة مطلوب	Problem type is required
+THIS_IS_NOT_CURRENT_REPORT_VERSION_REFRESH_PAGE	هذا الإصدار ليس الإصدار الحالي للتقرير؛ حدّث الصفحة	This is not the current report version; refresh the page
+THIS_REQUEST_IS_NOT_ASSIGNED_TO_YOU	هذا الطلب غير مسند إليك	This request is not assigned to you
+THIS_REQUEST_DOES_NOT_BELONG_TO_USER	هذا الطلب لا يخص المستخدم	This request does not belong to the user
+THIS_COUPON_IS_NOT_AVAILABLE_FOR_YOUR_CUSTOMER_CATEGORY	هذا الكوبون غير متاح لفئة العملاء الخاصة بك	This coupon is not available for your customer category
+THIS_COUPON_IS_NOT_ASSIGNED_TO_YOUR_ACCOUNT	هذا الكوبون غير مخصص لحسابك	This coupon is not assigned to your account
+THIS_COUPON_DOES_NOT_APPLY_TO_THIS_SERVICE	هذا الكوبون لا ينطبق على هذه الخدمة	This coupon does not apply to this service
+THIS_COUPON_APPLIES_TO_INITIAL_SERVICE_PRICE_ONLY_NOT	هذا الكوبون لسعر الخدمة الأولية فقط، ولا يشمل بنود التقرير	This coupon applies to the initial service price only, not to report items
+THIS_COUPON_APPLIES_TO_REPORT_AFTER_IT_IS_ISSUED	هذا الكوبون للتقرير بعد صدوره، وليس لسعر الخدمة الأولية	This coupon applies to the report after it is issued, not to the initial service price
+THIS_USER_IS_NOT_ADMIN	هذا المستخدم ليس Admin	This user is not an admin
+THIS_APPOINTMENT_IS_BOOKED	هذا الموعد محجوز	This appointment is booked
+THIS_STATUS_HAS_DEDICATED_ACTION	هذه الحالة لها إجراء خاص	This status has a dedicated action
+THIS_STATUS_HAS_DEDICATED_ACTION_USE_CAR_RECEIVING_BUTTON	هذه الحالة لها إجراء خاص، استخدم زر استلام السيارة	This status has a dedicated action; use the car receiving button
+THIS_SERVICE_IS_FOR_EMPLOYEES_AND_ADMINS_ONLY	هذه الخدمة خاصة بالموظفين والأدمن	This service is for employees and admins only
+THIS_OPERATION_IS_FOR_ADMINISTRATION_ONLY	هذه العملية خاصة بالإدارة	This operation is for the administration only
+THIS_OPERATION_IS_FOR_CUSTOMER_SERVICE_ONLY	هذه العملية خاصة بخدمة العملاء	This operation is for customer service only
+THIS_OPERATION_IS_FOR_PRICING_EMPLOYEE_ONLY	هذه العملية خاصة بموظف التسعير	This operation is for the pricing employee only
+THIS_OPERATION_IS_FOR_CUSTOMERS_ONLY	هذه العملية للعملاء فقط	This operation is for customers only
+THIS_INVOICE_IS_ALREADY_ATTACHED_TO_SAME_REPAIR_CYCLE	هذه الفاتورة مرفقة مسبقًا لنفس دورة الإصلاح	This invoice is already attached to the same repair cycle
+THIS_INVOICE_IS_ALREADY_ATTACHED_TO_SAME_PURCHASE_TASK	هذه الفاتورة مرفقة مسبقًا لنفس مهمة الشراء	This invoice is already attached to the same purchase task
+THIS_IS_COPY_SAVED_IN_PREVIOUS_REPORT_AND_CANNOT	هذه نسخة محفوظة في تقرير سابق ولا يمكن تعديلها	This is a copy saved in a previous report and cannot be modified
+THE_PROBLEM_DESCRIPTION_IS_REQUIRED	وصف المشكلة إلزامي	The problem description is required
+UNAVAILABLE_TIME	وقت غير متاح	Unavailable time
+THE_PASSWORD_MUST_CONTAIN_UPPERCASE_AND_LOWERCASE_LETTERS_NUMBER	يجب أن تحتوي كلمة المرور على حرف كبير وصغير ورقم ورمز خاص، وألا تقل عن 8 أحرف	The password must contain uppercase and lowercase letters, a number and a special character, and be at least 8 characters
+THE_PART_NOTE_MUST_BE_BETWEEN_10_AND_250	يجب أن تكون ملاحظة القطعة من 10 إلى 250 حرف	The part note must be between 10 and 250 characters
+THE_REQUEST_MUST_BE_IN_PARTS_RECORDING_OR_PRICING	يجب أن يكون الطلب في مرحلة تسجيل القطع أو مراجعة التسعير قبل موافقة العميل	The request must be in the parts recording or pricing review stage before the customer's approval
+PARTS_MUST_BE_SENT	يجب إرسال القطع	Parts must be sent
+APPROVED_AND_PAID_PARTS_MUST_BE_SENT_TO_PRICING	يجب إرسال القطع المعتمدة والمدفوعة لموظف التسعير للشراء قبل بدء الإصلاح	Approved and paid parts must be sent to the pricing employee for purchase before repair starts
+AT_LEAST_ONE_PART_PRICE_MUST_BE_SENT	يجب إرسال سعر قطعة واحدة على الأقل	At least one part price must be sent
+AT_LEAST_ONE_DECISION_MUST_BE_SENT	يجب إرسال قرار واحد على الأقل	At least one decision must be sent
+AT_LEAST_ONE_IMAGE_MUST_BE_ATTACHED_WHEN_RECEIVING	يجب إرفاق صورة واحدة على الأقل عند استلام السيارة	At least one image must be attached when receiving the car
+AT_LEAST_ONE_PART_MUST_BE_ADDED	يجب إضافة قطعة واحدة على الأقل	At least one part must be added
+CAR_RECEIVING_5_IMAGES_MUST_BE_COMPLETED_BEFORE_MOVING	يجب إكمال استلام السيارة (5 صور) قبل الانتقال لأي مرحلة أخرى	Car receiving (5 images) must be completed before moving to any other stage
+PRICING_MUST_BE_FINISHED_FIRST	يجب إنهاء التسعير أولاً	Pricing must be finished first
+THE_PRICING_EMPLOYEE_MUST_BE_SELECTED_FIRST	يجب اختيار موظف التسعير أولاً	The pricing employee must be selected first
+THE_SERVICE_TYPE_MUST_BE_SELECTED	يجب اختيار نوع الخدمة	The service type must be selected
+PRICING_MUST_BE_STARTED_FIRST	يجب بدء التسعير أولاً	Pricing must be started first
+PARTS_MUST_BE_RECORDED_FIRST	يجب تسجيل القطع أولاً	Parts must be recorded first
+ALL_PARTS_MUST_BE_PRICED_FIRST	يجب تسعير جميع القطع أولاً	All parts must be priced first
+THE_CAR_MUST_BE_DELIVERED	يجب تسليم السيارة	The car must be delivered
+PLEASE_SELECT_CANCELLATION_REASON	يرجى اختيار سبب الإلغاء	Please select the cancellation reason
+PLEASE_SELECT_REFUND_METHOD	يرجى اختيار طريقة استرداد المبلغ	Please select the refund method
+PLEASE_WRITE_CANCELLATION_REASON	يرجى كتابة سبب الإلغاء	Please write the cancellation reason
+PLEASE_WRITE_RATING_REASON	يرجى كتابة سبب التقييم	Please write the rating reason
+ONLY_IMAGE_FILES_MAY_BE_UPLOADED_WHEN_RECEIVING_CAR	يسمح برفع ملفات الصور فقط عند استلام السيارة	Only image files may be uploaded when receiving the car
+ONLY_IMAGES_MAY_BE_UPLOADED	يسمح فقط برفع الصور	Only images may be uploaded
+THE_MAINTENANCE_EMPLOYEE_IS_CURRENTLY_MODIFYING_PARTS_WAIT_FOR	يعدّل موظف الصيانة القطع حاليًا؛ انتظر الإصدار الجديد من التقرير	The maintenance employee is currently modifying the parts; wait for the new report version
+CAR_RECEIVING_IMAGES_CAN_BE_UPLOADED_ONLY_FOR_NEW	يمكن رفع صور استلام السيارة للطلبات الجديدة أو قيد الاستلام فقط	Car receiving images can be uploaded only for new or receiving requests
+THERE_IS_UNSENT_REPORT_MATCHING_CURRENT_PARTS_SEND_IT	يوجد تقرير غير مرسل مطابق للقطع الحالية؛ أرسله أو عدّل القطع أولاً	There is an unsent report matching the current parts; send it or modify the parts first
+THERE_IS_PAYMENT_ON_OLD_REPORT_NOT_LINKED_TO	يوجد سداد على تقرير قديم غير مرتبط بقطع العمل؛ يلزم مراجعة الإدارة قبل إصدار تقرير جديد	There is a payment on an old report not linked to work parts; administration review is required before issuing a new report
+THERE_IS_EMPTY_FILE	يوجد ملف فارغ	There is an empty file
+ACCESS_REFUSED	تم رفض الوصول	Access denied
+ACCOUNT_ALREADY_VERIFIED	الحساب مُفعّل مسبقًا	Account already verified
+ACCOUNT_NOT_ACTIVE_PLEASE_VERIFY_OTP_FIRST	الحساب غير مفعّل؛ يرجى التحقق من رمز التحقق أولًا	Account not active. Please verify OTP first.
+AMOUNT_MISMATCH	مبلغ الدفع غير مطابق	Amount mismatch
+BRAND_NOT_FOUND	العلامة التجارية غير موجودة	Brand not found
+BRAND_REQUIRED	العلامة التجارية مطلوبة	Brand required
+COULD_NOT_READ_UPLOADED_IMAGE	تعذرت قراءة الصورة المرفوعة	Could not read the uploaded image.
+CURRENCY_MISMATCH	عملة الدفع غير مطابقة	Currency mismatch
+DTO_REQUIRED	البيانات مطلوبة	DTO required
+DELETED	تم الحذف	Deleted
+DEVICE_NOT_FOUND	الجهاز غير موجود	Device not found
+DEVICE_UNREGISTERED_SUCCESSFULLY	تم إلغاء تسجيل الجهاز بنجاح	Device unregistered successfully
+EMPLOYEE_DEACTIVATED	تم تعطيل الموظف	Employee deactivated
+EMPLOYEE_PROFILE_NOT_FOUND	ملف الموظف غير موجود	Employee profile not found
+FCM_TOKEN_IS_REQUIRED	رمز الجهاز (FCM) مطلوب	FCM token is required
+FAILED_TO_RESEND_OTP	تعذرت إعادة إرسال رمز التحقق	Failed to resend OTP
+FAILED_TO_SEND_OTP	تعذر إرسال رمز التحقق	Failed to send OTP
+FINAL_PAYMENT_ALREADY_COMPLETED	تم سداد الدفعة النهائية مسبقًا	Final payment already completed
+FINAL_PAYMENT_IS_NOT_LINKED_TO_ITS_CUSTOMER_AND	عملية الدفع النهائية غير مرتبطة بالعميل والتقرير	Final payment is not linked to its customer and report
+FULL_NAME_AR_IS_REQUIRED	الاسم الكامل بالعربية مطلوب	Full name ar is required
+FULL_NAME_IS_REQUIRED	الاسم الكامل مطلوب	Full name is required
+GIVENID_MISMATCH	مرجع عملية الدفع غير مطابق	GivenId mismatch
+IMAGE_REQUIRED	الصورة مطلوبة	Image required
+INVALID_MOYASAR_INVOICE_RESPONSE	استجابة غير صالحة من مزود الدفع	Invalid Moyasar invoice response
+INVALID_INVOICE_CALLBACK_PAYLOAD	بيانات إشعار الفاتورة غير صالحة	Invalid invoice callback payload
+INVALID_ITEM_TYPE	نوع العنصر غير صحيح	Invalid item type
+INVALID_OR_EXPIRED_OTP	رمز التحقق غير صحيح أو منتهي	Invalid or expired OTP
+INVALID_REQUEST_REFERENCE	مرجع الطلب غير صحيح	Invalid request reference
+INVALID_WEBHOOK_PAYMENT_DETAILS	بيانات إشعار الدفع غير صالحة	Invalid webhook payment details
+INVALID_WEBHOOK_TOKEN	رمز التحقق من إشعار الدفع غير صحيح	Invalid webhook token
+INVOICE_AMOUNT_MISMATCH	مبلغ الفاتورة غير مطابق	Invoice amount mismatch
+INVOICE_CURRENCY_MISMATCH	عملة الفاتورة غير مطابقة	Invoice currency mismatch
+METADATA_MISSING	بيانات عملية الدفع ناقصة	Metadata missing
+MILEAGE_MUST_BE_POSITIVE	عدد الكيلومترات يجب أن يكون موجبًا	Mileage must be positive
+MISSING_TOKEN	رمز الدخول مفقود	Missing token
+MODEL_DOES_NOT_BELONG_TO_BRAND	الطراز لا يتبع العلامة التجارية	Model does not belong to brand
+MODEL_NOT_FOUND	الطراز غير موجود	Model not found
+MODEL_REQUIRED	الطراز مطلوب	Model required
+MOYASAR_PAYMENT_REFERENCE_MISMATCH	مرجع الدفع لدى مزود الدفع غير مطابق	Moyasar payment reference mismatch
+MOYASAR_PAYMENT_VALIDATION_FAILED	تعذر التحقق من عملية الدفع لدى مزود الدفع	Moyasar payment validation failed
+MOYASAR_REPORTS_THAT_PAYMENT_IS_NOT_PAID	مزود الدفع يفيد بأن العملية غير مدفوعة	Moyasar reports that payment is not paid
+NO_PHONE_CHANGE_REQUEST_FOUND	لا يوجد طلب لتغيير رقم الجوال	No phone change request found
+NOT_FINAL_PAYMENT	هذه ليست عملية دفع نهائية	Not a final payment
+NOT_REQUEST_PAYMENT	هذه ليست عملية دفع لطلب خدمة	Not a request payment
+NOT_YOUR_CAR	السيارة لا تخصك	Not your car
+NOTIFICATIONS_UPDATED_SUCCESSFULLY	تم تحديث إعدادات الإشعارات بنجاح	Notifications updated successfully
+OCR_EMPTY_RESULT	لم يتم التعرف على بيانات الصورة	OCR empty result
+OCR_REJECTED_IMAGE	رُفضت الصورة: {0}	OCR rejected the image: {0}
+OCR_SERVICE_IS_NOT_CONFIGURED_SET_OCR_API_URL	خدمة قراءة الاستمارة غير مهيأة	OCR service is not configured. Set OCR_API_URL.
+OCR_SERVICE_REQUEST_FAILED	تعذر تنفيذ قراءة الاستمارة: {0}	OCR service request failed: {0}
+OCR_SERVICE_RETURNED_HTTP	خدمة قراءة الاستمارة أعادت الخطأ {0}	OCR service returned HTTP {0}
+OCR_SERVICE_RETURNED_NO_VEHICLE_DATA	لم يتم العثور على بيانات المركبة في الصورة	OCR service returned no vehicle data.
+OTP_RESENT_TO	تمت إعادة إرسال رمز التحقق إلى {0}	OTP resent to {0}
+OTP_SENT_SUCCESSFULLY	تم إرسال رمز التحقق بنجاح	OTP sent successfully
+OTP_SENT_TO_NEW_PHONE	تم إرسال رمز التحقق إلى الرقم الجديد	OTP sent to new phone
+OTP_SENT_TO	تم إرسال رمز التحقق إلى {0}	OTP sent to {0}
+PASSWORD_MUST_BE_STRONG	كلمة المرور يجب أن تكون قوية	Password must be strong
+PAYMENT_ATTEMPT_DOES_NOT_BELONG_TO_THIS_CUSTOMER	عملية الدفع لا تخص هذا العميل	Payment attempt does not belong to this customer
+PAYMENT_ATTEMPT_HAS_NO_CUSTOMER	عملية الدفع غير مرتبطة بعميل	Payment attempt has no customer
+PAYMENT_ATTEMPT_IS_NOT_LINKED_TO_ITS_CUSTOMER_AND	عملية الدفع غير مرتبطة بالعميل والطلب	Payment attempt is not linked to its customer and request
+PAYMENT_ATTEMPT_NOT_FOUND	عملية الدفع غير موجودة	Payment attempt not found
+PAYMENT_FAILED	فشلت عملية الدفع	Payment failed
+PAYMENT_INTENT_EXPIRED	انتهت صلاحية عملية الدفع	Payment intent expired
+PAYMENT_INTENT_NOT_FOUND	عملية الدفع غير موجودة	Payment intent not found
+PAYMENT_INTENT_TYPE_OR_REQUEST_IS_INVALID	نوع عملية الدفع أو الطلب غير صحيح	Payment intent type or request is invalid
+PAYMENT_IS_NOT_COMPLETED_YET	لم تكتمل عملية الدفع بعد	Payment is not completed yet
+PAYMENT_IS_NOT_VALID_FOR_COMPLETION	لا يمكن إكمال عملية الدفع	Payment is not valid for completion
+PAYMENT_NOT_COMPLETED	لم تكتمل عملية الدفع	Payment not completed
+PAYMENT_NOT_FOUND	عملية الدفع غير موجودة لدى مزود الدفع	Payment not found
+PAYMENTINTENT_NOT_FOUND	عملية الدفع غير موجودة	PaymentIntent not found
+PHONE_ALREADY_USED	رقم الجوال مستخدم مسبقًا	Phone already used
+PHONE_NUMBER_IS_REQUIRED	رقم الجوال مطلوب	Phone number is required
+PHONE_NUMBER_MUST_BE_VALID_SAUDI_NUMBER	رقم الجوال يجب أن يكون رقمًا سعوديًا صحيحًا	Phone number must be a valid Saudi number
+PHONE_NUMBER_NOT_REGISTERED_PLEASE_REGISTER_FIRST	رقم الجوال غير مسجل؛ يرجى التسجيل أولًا	Phone number not registered. Please register first.
+PHONE_UPDATED_SUCCESSFULLY	تم تحديث رقم الجوال بنجاح	Phone updated successfully
+PLATE_NOT_FOUND	اللوحة غير موجودة	Plate not found
+PLATE_NUMBER_IN_ARABIC_IS_REQUIRED	رقم اللوحة بالعربية مطلوب	Plate number in Arabic is required
+PLATE_NUMBER_IN_ENGLISH_IS_REQUIRED	رقم اللوحة بالإنجليزية مطلوب	Plate number in English is required
+PROFILE_UPDATED	تم تحديث الملف الشخصي	Profile updated
+REFRESH_TOKEN_INVALID	رمز التحديث غير صالح	REFRESH_TOKEN_INVALID
+REQUEST_WAS_NOT_CREATED_YET	لم يُنشأ الطلب بعد	Request was not created yet
+SUCCESS	تمت العملية بنجاح	Success
+THIS_INVOICE_IS_FOR_FINAL_PAYMENT	هذه الفاتورة خاصة بالدفعة النهائية	This invoice is for final payment
+THIS_INVOICE_IS_NOT_FINAL_PAYMENT	هذه الفاتورة ليست للدفعة النهائية	This invoice is not a final payment
+THIS_NOTIFICATION_IS_NOT_LINKED_TO_REQUEST	هذا الإشعار غير مرتبط بطلب	This notification is not linked to a request
+UNAUTHORIZED_ACCESS	غير مصرح بالوصول	Unauthorized access
+USER_IS_NOT_ADMIN	المستخدم ليس أدمن	User is not ADMIN
+USER_PROMOTED_TO_ADMIN	تمت ترقية المستخدم إلى أدمن	User promoted to ADMIN
+USER_VERIFIED_SUCCESSFULLY	تم التحقق من المستخدم بنجاح	User verified successfully
+VEHICLE_MAKE_NOT_FOUND	الشركة المصنعة غير موجودة	Vehicle make not found
+VEHICLE_MODEL_NOT_FOUND	طراز المركبة غير موجود	Vehicle model not found
+WEBHOOK_PAYMENT_VALIDATION_FAILED	تعذر التحقق من إشعار الدفع	Webhook payment validation failed
+YEAR_MUST_BE_VALID	سنة الصنع غير صحيحة	Year must be valid
+NAME_MUST_BE_BETWEEN_3_AND_20_CHARACTERS	الاسم يجب أن يكون من 3 إلى 20 حرفًا	name must be between 3 and 20 characters
+PROFILE_UPDATED_SUCCESSFULLY	تم تحديث الملف الشخصي بنجاح	Profile updated successfully
+USER_DELETED_SUCCESSFULLY	تم حذف المستخدم بنجاح	User deleted successfully
+FAILED_TO_SAVE_FILE	فشل حفظ الملف: {0}	Failed to save the file: {0}	❌ فشل حفظ الملف: {0}
+COUPON_DISCOUNT_APPLIED	تم تطبيق الخصم	Discount applied
+AMOUNT_DUE_FOR_APPROVED_PARTS	المبلغ المستحق للقطع المعتمدة	Amount due for the approved parts
+PAYMENT_ATTEMPT_EXPIRED_START_NEW	انتهت صلاحية عملية الدفع، يرجى إنشاء عملية دفع جديدة	The payment attempt has expired. Please start a new payment
+ACCOUNT_DISABLED	تم تعطيل هذا الحساب	This account has been disabled
+EMPLOYEE_LOGIN_REQUIRED	يجب إدخال البريد الإلكتروني وكلمة المرور أولًا	Enter your email and password first
+CANNOT_DEACTIVATE_OWN_ACCOUNT	لا يمكنك تعطيل حسابك	You cannot deactivate your own account
+EMPLOYEE_ACTIVATED	تم تفعيل الموظف	Employee activated

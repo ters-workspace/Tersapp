@@ -34,6 +34,10 @@ public class AuthService {
     private final RefreshTokenRepository refreshTokenRepository;
     private final EmployeeRepository employeeRepo;
     private final WalletRepository walletRepository;
+    private final EmployeeLoginChallengeService employeeLoginChallenges;
+
+    static final String EMPLOYEE_LOGIN_REQUIRED = "يجب إدخال البريد الإلكتروني وكلمة المرور أولًا";
+    static final String ACCOUNT_DISABLED_TEXT = "الحساب معطل";
 
     // =========================================================
     // 1️⃣ تسجيل العميل
@@ -101,6 +105,16 @@ public class AuthService {
                         .orElseThrow(() ->
                                 new ApiException("User not found")
                         );
+
+        // مسار العميل للعملاء فقط: لا يحصل موظف/أدمن على توكن برقم جواله دون كلمة المرور،
+        // ولا يُعاد تفعيل حساب معطّل من هنا (آلية OTP نفسها لم تتغير)
+        if (user.getRole() != UserRole.CUSTOMER) {
+            throw new ApiException("Not a customer");
+        }
+
+        if (user.getStatus() == UserStatus.INACTIVE) {
+            throw new ApiException(ACCOUNT_DISABLED_TEXT);
+        }
 
         if (!otp.equals("123456")) {
             throw new ApiException("Invalid OTP");
@@ -195,12 +209,6 @@ public class AuthService {
                         new ApiException("بيانات الدخول غير صحيحة")
                 );
 
-        System.out.println("PASSWORD MATCH = "
-                + encoder.matches(
-                dto.getPassword(),
-                user.getPassword()
-        ));
-
         if (user.getRole() != UserRole.EMPLOYEE
                 && user.getRole() != UserRole.ADMIN) {
             throw new ApiException("غير مصرح");
@@ -216,6 +224,9 @@ public class AuthService {
         if (user.getStatus() == UserStatus.INACTIVE) {
             throw new ApiException("الحساب معطل");
         }
+
+        // خطوة كلمة المرور نجحت: يُسمح بخطوة OTP (employee/verify) لهذا المستخدم لمدة قصيرة فقط
+        employeeLoginChallenges.issue(user.getId());
 
         // DEV OTP
         System.out.println("Employee OTP = 123456");
@@ -360,12 +371,27 @@ public class AuthService {
                                 new ApiException("User not found")
                         );
 
+        // لا توكن إلا لموظف/أدمن غير معطّل اجتاز خطوة البريد وكلمة المرور قبل قليل
+        if (user.getRole() != UserRole.EMPLOYEE
+                && user.getRole() != UserRole.ADMIN) {
+            throw new ApiException("غير مصرح");
+        }
+
+        if (user.getStatus() == UserStatus.INACTIVE) {
+            employeeLoginChallenges.consume(user.getId());
+            throw new ApiException(ACCOUNT_DISABLED_TEXT);
+        }
+
+        if (!employeeLoginChallenges.hasValid(user.getId())) {
+            throw new ApiException(EMPLOYEE_LOGIN_REQUIRED);
+        }
+
         if (!otp.equals("123456")) {
             throw new ApiException("Invalid OTP");
         }
 
-        user.setStatus(UserStatus.ACTIVE);
-        userRepo.save(user);
+        // لا يُغيَّر حال الحساب هنا: الحساب المعطّل لا يُعاد تفعيله بالدخول
+        employeeLoginChallenges.consume(user.getId());
 
         return generateTokens(user);
     }
@@ -382,17 +408,37 @@ public class AuthService {
             throw new ApiException("Missing token", 401);
 
         String token = header.substring(7);
+
+        // توكن الدخول فقط (لا يُقبل Refresh مكان Access في المسارات التي لا يمر بها فلتر JWT)
+        if (!"ACCESS".equals(jwtUtil.getTokenType(token))) {
+            throw new ApiException("رمز الدخول غير صالح", 401);
+        }
+
         String phone = jwtUtil.getPhoneFromToken(token);
 
-        return userRepo.findByPhoneNumber(phone)
+        User user = userRepo.findByPhoneNumber(phone)
                 .orElseThrow(() -> new ApiException("User not found", 404));
+
+        // الحساب المعطّل لا يستخدم النظام حتى لو كان معه توكن سابق
+        if (user.getStatus() == UserStatus.INACTIVE) {
+            throw new ApiException(ACCOUNT_DISABLED_TEXT, 401);
+        }
+
+        return user;
     }
 
     // =========================================================
     // 9️⃣ حذف مستخدم (اختياري)
     // =========================================================
     @Transactional
-    public ApiResponse deleteByPhone(String phone) {
+    public ApiResponse deleteByPhone(String phone, User actor) {
+        // للأدمن فقط (يُفرض أيضًا في ConfigurationSecurity و@PreAuthorize)، ولا يحذف الأدمن حسابه بهذا المسار
+        if (actor == null || actor.getRole() != UserRole.ADMIN) {
+            throw new ApiException("ليس لديك صلاحية لتنفيذ هذه العملية", 403);
+        }
+        if (phone != null && phone.equals(actor.getPhoneNumber())) {
+            throw new ApiException("ليس لديك صلاحية لتنفيذ هذه العملية", 403);
+        }
         userRepo.deleteByPhoneNumber(phone);
         return new ApiResponse(true, "Deleted");
     }
@@ -647,6 +693,21 @@ public class AuthService {
 
         User user =
                 storedToken.getUser();
+
+        // الحساب المعطّل لا يجدد توكنه
+        if (user == null || user.getStatus() == UserStatus.INACTIVE) {
+
+            storedToken.setRevoked(true);
+
+            refreshTokenRepository.save(
+                    storedToken
+            );
+
+            throw new ApiException(
+                    "REFRESH_TOKEN_INVALID",
+                    401
+            );
+        }
 
 
         // =========================

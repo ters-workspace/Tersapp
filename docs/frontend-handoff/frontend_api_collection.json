@@ -1,0 +1,2638 @@
+{
+  "info": {
+    "name": "Tears Backend – Frontend API (generated 2026-12-13)",
+    "description": "Generated from the code. Set baseUrl and accessToken. Endpoints marked UNSAFE/INTERNAL are excluded. Bodies are type-based examples, not real data.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {"key": "baseUrl", "value": "http://localhost:9090"},
+    {"key": "accessToken", "value": ""},
+    {"key": "refreshToken", "value": ""},
+    {"key": "lang", "value": "ar"}
+  ],
+  "item": [
+    {
+      "name": "المصادقة Authentication",
+      "item": [
+        {
+          "name": "POST /api/v1/tears/auth/customer/register – تسجيل عميل جديد وإرسال OTP (حاليًا OTP ثابت للتطوير)",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}, {"key": "Content-Type", "value": "application/json"}],
+            "auth": {"type": "noauth"},
+            "body": {"mode": "raw", "raw": "{
+  \"fullName\": \"string\",
+  \"phoneNumber\": \"string\",
+  \"dateOfBirth\": \"2026-12-31\"
+}", "options": {"raw": {"language": "json"}}},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/auth/customer/register", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "auth", "customer", "register"]}
+          }
+        },
+        {
+          "name": "POST /api/v1/tears/auth/customer/verify – التحقق من OTP للعميل (تسجيل أو دخول) ويعيد التوكنات في data",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}, {"key": "Content-Type", "value": "application/json"}],
+            "auth": {"type": "noauth"},
+            "body": {"mode": "raw", "raw": "{
+  \"phoneNumber\": \"string\",
+  \"otp\": \"string\"
+}", "options": {"raw": {"language": "json"}}},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/auth/customer/verify", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "auth", "customer", "verify"]}
+          }
+        },
+        {
+          "name": "POST /api/v1/tears/auth/customer/resend-otp – إعادة إرسال OTP للعميل",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}, {"key": "Content-Type", "value": "application/json"}],
+            "auth": {"type": "noauth"},
+            "body": {"mode": "raw", "raw": "{
+  \"phoneNumber\": \"string\"
+}", "options": {"raw": {"language": "json"}}},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/auth/customer/resend-otp", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "auth", "customer", "resend-otp"]}
+          }
+        },
+        {
+          "name": "POST /api/v1/tears/auth/customer/login/send-otp – بدء دخول العميل برقم الجوال (OTP)",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}, {"key": "Content-Type", "value": "application/json"}],
+            "auth": {"type": "noauth"},
+            "body": {"mode": "raw", "raw": "{
+  \"phoneNumber\": \"string\"
+}", "options": {"raw": {"language": "json"}}},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/auth/customer/login/send-otp", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "auth", "customer", "login", "send-otp"]}
+          }
+        },
+        {
+          "name": "POST /api/v1/tears/auth/employee/login – الخطوة 1 لدخول الموظف/الأدمن: بريد + كلمة مرور",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}, {"key": "Content-Type", "value": "application/json"}],
+            "auth": {"type": "noauth"},
+            "body": {"mode": "raw", "raw": "{
+  \"email\": \"string\",
+  \"password\": \"string\"
+}", "options": {"raw": {"language": "json"}}},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/auth/employee/login", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "auth", "employee", "login"]}
+          }
+        },
+        {
+          "name": "POST /api/v1/tears/auth/password/reset/send-otp – إرسال OTP لاستعادة كلمة مرور موظف/أدمن",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}, {"key": "Content-Type", "value": "application/json"}],
+            "auth": {"type": "noauth"},
+            "body": {"mode": "raw", "raw": "{
+  \"phoneNumber\": \"string\"
+}", "options": {"raw": {"language": "json"}}},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/auth/password/reset/send-otp", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "auth", "password", "reset", "send-otp"]}
+          }
+        },
+        {
+          "name": "POST /api/v1/tears/auth/password/reset/verify-otp – التحقق من OTP الاستعادة؛ يعيد resetToken صالح دقيقة واحدة",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}, {"key": "Content-Type", "value": "application/json"}],
+            "auth": {"type": "noauth"},
+            "body": {"mode": "raw", "raw": "{
+  \"phoneNumber\": \"string\",
+  \"otp\": \"string\"
+}", "options": {"raw": {"language": "json"}}},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/auth/password/reset/verify-otp", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "auth", "password", "reset", "verify-otp"]}
+          }
+        },
+        {
+          "name": "POST /api/v1/tears/auth/password/reset – تعيين كلمة المرور بالـ resetToken",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}, {"key": "Content-Type", "value": "application/json"}],
+            "auth": {"type": "noauth"},
+            "body": {"mode": "raw", "raw": "{
+  \"resetToken\": \"string\",
+  \"newPassword\": \"string\",
+  \"confirmPassword\": \"string\"
+}", "options": {"raw": {"language": "json"}}},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/auth/password/reset", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "auth", "password", "reset"]}
+          }
+        },
+        {
+          "name": "PUT /api/v1/tears/auth/change-password – تغيير كلمة المرور للمستخدم الحالي (لا يطلب القديمة)",
+          "request": {
+            "method": "PUT",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}, {"key": "Content-Type", "value": "application/json"}],
+            "auth": {"type": "noauth"},
+            "body": {"mode": "raw", "raw": "{
+  \"newPassword\": \"string\",
+  \"confirmPassword\": \"string\"
+}", "options": {"raw": {"language": "json"}}},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/auth/change-password", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "auth", "change-password"]}
+          }
+        },
+        {
+          "name": "GET /api/v1/tears/auth/me – حالة المستخدم الحالي؛ بدون توكن صالح يعيد role=GUEST",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "noauth"},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/auth/me", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "auth", "me"]}
+          }
+        },
+        {
+          "name": "POST /api/v1/tears/auth/refresh – تجديد التوكنات (تدوير: القديم يُبطل)",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}, {"key": "Content-Type", "value": "application/json"}],
+            "auth": {"type": "noauth"},
+            "body": {"mode": "raw", "raw": "{
+  \"refreshToken\": \"string\"
+}", "options": {"raw": {"language": "json"}}},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/auth/refresh", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "auth", "refresh"]}
+          }
+        },
+        {
+          "name": "POST /api/v1/tears/auth/logout – إبطال refresh token (يعيد 204)",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}, {"key": "Content-Type", "value": "application/json"}],
+            "auth": {"type": "noauth"},
+            "body": {"mode": "raw", "raw": "{
+  \"refreshToken\": \"string\"
+}", "options": {"raw": {"language": "json"}}},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/auth/logout", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "auth", "logout"]}
+          }
+        }
+      ]
+    },
+    {
+      "name": "المستخدمون والملف الشخصي Users",
+      "item": [
+        {
+          "name": "GET /api/v1/tears/users/customer/profile – ملف العميل",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/users/customer/profile", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "users", "customer", "profile"]}
+          }
+        },
+        {
+          "name": "GET /api/v1/tears/users/employee/profile – ملف الموظف",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/users/employee/profile", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "users", "employee", "profile"]}
+          }
+        },
+        {
+          "name": "PATCH /api/v1/tears/users/employee/update – تعديل ملف الموظف",
+          "request": {
+            "method": "PATCH",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}, {"key": "Content-Type", "value": "application/json"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "body": {"mode": "raw", "raw": "{
+  \"firstName\": \"string\",
+  \"middleName\": \"string\",
+  \"lastName\": \"string\"
+}", "options": {"raw": {"language": "json"}}},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/users/employee/update", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "users", "employee", "update"]}
+          }
+        },
+        {
+          "name": "PATCH /api/v1/tears/users/customer/update – تعديل ملف العميل",
+          "request": {
+            "method": "PATCH",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}, {"key": "Content-Type", "value": "application/json"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "body": {"mode": "raw", "raw": "{
+  \"firstName\": \"string\",
+  \"middleName\": \"string\",
+  \"lastName\": \"string\",
+  \"dateOfBirth\": \"2026-12-31\"
+}", "options": {"raw": {"language": "json"}}},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/users/customer/update", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "users", "customer", "update"]}
+          }
+        },
+        {
+          "name": "POST /api/v1/tears/users/change-phone/request – طلب تغيير الجوال (newPhone كـ query)",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/users/change-phone/request?newPhone=", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "users", "change-phone", "request"], "query": [{"key": "newPhone", "value": ""}]}
+          }
+        },
+        {
+          "name": "POST /api/v1/tears/users/change-phone/confirm – تأكيد تغيير الجوال (otp كـ query)",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/users/change-phone/confirm?otp=", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "users", "change-phone", "confirm"], "query": [{"key": "otp", "value": ""}]}
+          }
+        },
+        {
+          "name": "POST /api/v1/tears/users/notifications – تفعيل/إيقاف الإشعارات {\"enabled\": true|false}",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}, {"key": "Content-Type", "value": "application/json"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "body": {"mode": "raw", "raw": "{}", "options": {"raw": {"language": "json"}}},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/users/notifications", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "users", "notifications"]}
+          }
+        }
+      ]
+    },
+    {
+      "name": "السيارات Cars",
+      "item": [
+        {
+          "name": "GET /api/v1/tears/cars/brands – ماركات السيارات",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "noauth"},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/cars/brands", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "cars", "brands"]}
+          }
+        },
+        {
+          "name": "GET /api/v1/tears/cars/brands/{brandId}/models – موديلات ماركة",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "noauth"},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/cars/brands/:brandId/models", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "cars", "brands", ":brandId", "models"], "variable": [{"key": "brandId", "value": "1"}]}
+          }
+        },
+        {
+          "name": "GET /api/v1/tears/cars/brands/search – بحث الماركات",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "noauth"},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/cars/brands/search", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "cars", "brands", "search"], "query": [{"key": "keyword", "value": "", "disabled": true}, {"key": "sort", "value": "", "disabled": true}]}
+          }
+        },
+        {
+          "name": "GET /api/v1/tears/cars/models/search – بحث الموديلات",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "noauth"},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/cars/models/search?brandId=", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "cars", "models", "search"], "query": [{"key": "brandId", "value": ""}, {"key": "keyword", "value": "", "disabled": true}, {"key": "sort", "value": "", "disabled": true}]}
+          }
+        },
+        {
+          "name": "POST /api/v1/tears/cars/register/auto – تسجيل سيارة من صورة الاستمارة (OCR/OpenAI)",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "body": {"mode": "formdata", "formdata": [{"key": "formImage", "type": "file", "src": []}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/cars/register/auto", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "cars", "register", "auto"], "query": [{"key": "mileage", "value": "", "disabled": true}]}
+          }
+        },
+        {
+          "name": "POST /api/v1/tears/cars/register/manual – تسجيل سيارة يدويًا (multipart: حقول + صورة اختيارية)",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "body": {"mode": "formdata", "formdata": [{"key": "formImage", "type": "file", "src": []}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/cars/register/manual?carYear=&plateNumberArabic=&mileage=&brandId=&modelId=", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "cars", "register", "manual"], "query": [{"key": "carYear", "value": ""}, {"key": "plateNumberArabic", "value": ""}, {"key": "plateNumberEnglish", "value": "", "disabled": true}, {"key": "mileage", "value": ""}, {"key": "brandId", "value": ""}, {"key": "modelId", "value": ""}]}
+          }
+        },
+        {
+          "name": "PATCH /api/v1/tears/cars/update/{carId} – تعديل سيارة",
+          "request": {
+            "method": "PATCH",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}, {"key": "Content-Type", "value": "application/json"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "body": {"mode": "raw", "raw": "{
+  \"carYear\": 0,
+  \"plateNumberArabic\": \"string\",
+  \"plateNumberEnglish\": \"string\",
+  \"mileage\": 0,
+  \"brandId\": 0,
+  \"modelId\": 0
+}", "options": {"raw": {"language": "json"}}},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/cars/update/:carId", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "cars", "update", ":carId"], "variable": [{"key": "carId", "value": "1"}]}
+          }
+        },
+        {
+          "name": "DELETE /api/v1/tears/cars/delete/{carId} – حذف سيارة",
+          "request": {
+            "method": "DELETE",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/cars/delete/:carId", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "cars", "delete", ":carId"], "variable": [{"key": "carId", "value": "1"}]}
+          }
+        },
+        {
+          "name": "GET /api/v1/tears/cars/my-car – سياراتي",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/cars/my-car", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "cars", "my-car"]}
+          }
+        },
+        {
+          "name": "GET /api/v1/tears/cars/details/{carId} – تفاصيل سيارة",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/cars/details/:carId", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "cars", "details", ":carId"], "variable": [{"key": "carId", "value": "1"}]}
+          }
+        },
+        {
+          "name": "POST /api/v1/tears/cars/extract-owner – استخراج اسم المالك من صورة الاستمارة",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "body": {"mode": "formdata", "formdata": [{"key": "formImage", "type": "file", "src": []}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/cars/extract-owner", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "cars", "extract-owner"]}
+          }
+        }
+      ]
+    },
+    {
+      "name": "المواقع Locations",
+      "item": [
+        {
+          "name": "POST /api/v1/tears/location/add – إضافة موقع",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}, {"key": "Content-Type", "value": "application/json"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "body": {"mode": "raw", "raw": "{
+  \"id\": 0,
+  \"lat\": 0.0,
+  \"lng\": 0.0,
+  \"address\": \"string\",
+  \"title\": \"string\"
+}", "options": {"raw": {"language": "json"}}},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/location/add", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "location", "add"]}
+          }
+        },
+        {
+          "name": "PATCH /api/v1/tears/location/locations/{locationId} – تعديل موقع",
+          "request": {
+            "method": "PATCH",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}, {"key": "Content-Type", "value": "application/json"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "body": {"mode": "raw", "raw": "{
+  \"id\": 0,
+  \"lat\": 0.0,
+  \"lng\": 0.0,
+  \"address\": \"string\",
+  \"title\": \"string\"
+}", "options": {"raw": {"language": "json"}}},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/location/locations/:locationId", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "location", "locations", ":locationId"], "variable": [{"key": "locationId", "value": "1"}]}
+          }
+        },
+        {
+          "name": "DELETE /api/v1/tears/location/delete/{locationId} – حذف موقع",
+          "request": {
+            "method": "DELETE",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/location/delete/:locationId", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "location", "delete", ":locationId"], "variable": [{"key": "locationId", "value": "1"}]}
+          }
+        }
+      ]
+    },
+    {
+      "name": "طلبات الصيانة للعميل Service Requests",
+      "item": [
+        {
+          "name": "POST /api/v1/tears/service-request/preview – سعر الخدمة قبل الإنشاء",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}, {"key": "Content-Type", "value": "application/json"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "body": {"mode": "raw", "raw": "{
+  \"serviceOption\": \"string\"
+}", "options": {"raw": {"language": "json"}}},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/service-request/preview", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "service-request", "preview"]}
+          }
+        },
+        {
+          "name": "GET /api/v1/tears/service-request/availability – المواعيد المتاحة ليوم (date=yyyy-MM-dd)",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "noauth"},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/service-request/availability?date=", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "service-request", "availability"], "query": [{"key": "date", "value": ""}]}
+          }
+        },
+        {
+          "name": "GET /api/v1/tears/service-request/availability/all – كل المواعيد المتاحة",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/service-request/availability/all", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "service-request", "availability", "all"]}
+          }
+        },
+        {
+          "name": "GET /api/v1/tears/service-request/services – أنواع الخدمات وأسعارها",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/service-request/services", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "service-request", "services"]}
+          }
+        },
+        {
+          "name": "GET /api/v1/tears/service-request/my-locations – مواقعي المحفوظة",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/service-request/my-locations", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "service-request", "my-locations"]}
+          }
+        },
+        {
+          "name": "PATCH /api/v1/tears/service-request/update/{requestId} – تعديل طلب قبل الدفع فقط",
+          "request": {
+            "method": "PATCH",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}, {"key": "Content-Type", "value": "application/json"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "body": {"mode": "raw", "raw": "{
+  \"carId\": 0,
+  \"serviceOption\": \"string\",
+  \"hydraulicTruck\": false,
+  \"problemDescription\": \"string\",
+  \"locationId\": 0,
+  \"appointmentDate\": \"2026-12-31\",
+  \"appointmentTime\": \"10:00:00\",
+  \"couponCode\": \"string\",
+  \"paymentMethod\": \"string\"
+}", "options": {"raw": {"language": "json"}}},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/service-request/update/:requestId", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "service-request", "update", ":requestId"], "variable": [{"key": "requestId", "value": "1"}]}
+          }
+        },
+        {
+          "name": "GET /api/v1/tears/service-request/{id}/received-image – صور استلام السيارة",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/service-request/:id/received-image", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "service-request", ":id", "received-image"], "variable": [{"key": "id", "value": "1"}]}
+          }
+        },
+        {
+          "name": "GET /api/v1/tears/service-request/warranty/{warrantyId}/images – صور طلب الضمان",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/service-request/warranty/:warrantyId/images", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "service-request", "warranty", ":warrantyId", "images"], "variable": [{"key": "warrantyId", "value": "1"}]}
+          }
+        },
+        {
+          "name": "GET /api/v1/tears/service-request/my – طلباتي",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/service-request/my", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "service-request", "my"]}
+          }
+        },
+        {
+          "name": "GET /api/v1/tears/service-request/my/current – طلباتي الحالية (شاشة «الطلبات الحالية»)",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/service-request/my/current", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "service-request", "my", "current"]}
+          }
+        },
+        {
+          "name": "GET /api/v1/tears/service-request/my/past – طلباتي السابقة",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/service-request/my/past", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "service-request", "my", "past"]}
+          }
+        },
+        {
+          "name": "GET /api/v1/tears/service-request/my-request/details/{requestId} – تفاصيل طلب للعميل",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/service-request/my-request/details/:requestId", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "service-request", "my-request", "details", ":requestId"], "variable": [{"key": "requestId", "value": "1"}]}
+          }
+        },
+        {
+          "name": "POST /api/v1/tears/service-request/cancel/{requestId} – إلغاء الطلب قبل استلام السيارة؛ الاسترداد للمحفظة",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}, {"key": "Content-Type", "value": "application/json"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "body": {"mode": "raw", "raw": "{
+  \"reason\": \"PRICE_NOT_SUITABLE\",
+  \"otherReason\": \"string\"
+}", "options": {"raw": {"language": "json"}}},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/service-request/cancel/:requestId", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "service-request", "cancel", ":requestId"], "variable": [{"key": "requestId", "value": "1"}]}
+          }
+        },
+        {
+          "name": "POST /api/v1/tears/service-request/review/{requestId} – تقييم الطلب بعد التسليم",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}, {"key": "Content-Type", "value": "application/json"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "body": {"mode": "raw", "raw": "{
+  \"rating\": 0,
+  \"comment\": \"string\"
+}", "options": {"raw": {"language": "json"}}},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/service-request/review/:requestId", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "service-request", "review", ":requestId"], "variable": [{"key": "requestId", "value": "1"}]}
+          }
+        }
+      ]
+    },
+    {
+      "name": "تقارير وموافقات ودفعات وضمان العميل Customer Requests",
+      "item": [
+        {
+          "name": "GET /api/v1/tears/customer/requests/my – طلباتي (نسخة أخرى)",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/customer/requests/my", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "customer", "requests", "my"]}
+          }
+        },
+        {
+          "name": "GET /api/v1/tears/customer/requests/requests/{reportId}/report/download – تنزيل تقرير (مسار قديم)",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/customer/requests/requests/:reportId/report/download", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "customer", "requests", "requests", ":reportId", "report", "download"], "variable": [{"key": "reportId", "value": "1"}]}
+          }
+        },
+        {
+          "name": "GET /api/v1/tears/customer/requests/reports/{reportId}/download – تنزيل إصدار تقرير PDF",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/customer/requests/reports/:reportId/download", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "customer", "requests", "reports", ":reportId", "download"], "variable": [{"key": "reportId", "value": "1"}]}
+          }
+        },
+        {
+          "name": "GET /api/v1/tears/customer/requests/reports/{reportId}/preview – معاينة إصدار تقرير",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/customer/requests/reports/:reportId/preview", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "customer", "requests", "reports", ":reportId", "preview"], "variable": [{"key": "reportId", "value": "1"}]}
+          }
+        },
+        {
+          "name": "GET /api/v1/tears/customer/requests/{requestId}/timeline – الخط الزمني للطلب",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/customer/requests/:requestId/timeline", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "customer", "requests", ":requestId", "timeline"], "variable": [{"key": "requestId", "value": "1"}]}
+          }
+        },
+        {
+          "name": "GET /api/v1/tears/customer/requests/requests/{reportId}/report – معاينة تقرير (مسار قديم)",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/customer/requests/requests/:reportId/report", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "customer", "requests", "requests", ":reportId", "report"], "variable": [{"key": "reportId", "value": "1"}]}
+          }
+        },
+        {
+          "name": "GET /api/v1/tears/customer/requests/reports – تقاريري (فلترة بحالة الموافقة)",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/customer/requests/reports", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "customer", "requests", "reports"], "query": [{"key": "status", "value": "", "disabled": true}]}
+          }
+        },
+        {
+          "name": "POST /api/v1/tears/customer/requests/{requestId}/final-payment – إنشاء رابط دفع (فاتورة Moyasar) للقطع المعتمدة مع كوبون",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}, {"key": "Content-Type", "value": "application/json"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "body": {"mode": "raw", "raw": "{
+  \"couponCode\": \"string\"
+}", "options": {"raw": {"language": "json"}}},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/customer/requests/:requestId/final-payment", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "customer", "requests", ":requestId", "final-payment"], "variable": [{"key": "requestId", "value": "1"}]}
+          }
+        },
+        {
+          "name": "GET /api/v1/tears/customer/requests/{requestId}/final-payment/preview – معاينة مبلغ القطع المعتمدة غير المدفوعة (مع كوبون اختياري)",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/customer/requests/:requestId/final-payment/preview", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "customer", "requests", ":requestId", "final-payment", "preview"], "query": [{"key": "couponCode", "value": "", "disabled": true}], "variable": [{"key": "requestId", "value": "1"}]}
+          }
+        },
+        {
+          "name": "POST /api/v1/tears/customer/requests/{requestId}/final-payment/{paymentIntentId}/cancel – إلغاء محاولة دفع قطع غير مدفوعة",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/customer/requests/:requestId/final-payment/:paymentIntentId/cancel", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "customer", "requests", ":requestId", "final-payment", ":paymentIntentId", "cancel"], "variable": [{"key": "requestId", "value": "1"}, {"key": "paymentIntentId", "value": "1"}]}
+          }
+        },
+        {
+          "name": "GET /api/v1/tears/customer/requests/{requestId}/approval – تقرير الموافقة الحالي (القطع وقراراتها)",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/customer/requests/:requestId/approval", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "customer", "requests", ":requestId", "approval"], "variable": [{"key": "requestId", "value": "1"}]}
+          }
+        },
+        {
+          "name": "GET /api/v1/tears/customer/requests/reports/{reportId}/approval – تقرير موافقة لإصدار محدد",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/customer/requests/reports/:reportId/approval", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "customer", "requests", "reports", ":reportId", "approval"], "variable": [{"key": "reportId", "value": "1"}]}
+          }
+        },
+        {
+          "name": "GET /api/v1/tears/customer/requests/{requestId}/approval/summary – ملخص الموافقة والدفع",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/customer/requests/:requestId/approval/summary", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "customer", "requests", ":requestId", "approval", "summary"], "variable": [{"key": "requestId", "value": "1"}]}
+          }
+        },
+        {
+          "name": "PUT /api/v1/tears/customer/requests/{requestId}/reports/{reportId}/parts/{partId}/decision – قرار العميل لقطعة واحدة (موافقة/رفض)",
+          "request": {
+            "method": "PUT",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}, {"key": "Content-Type", "value": "application/json"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "body": {"mode": "raw", "raw": "{
+  \"partId\": 0,
+  \"decision\": \"APPROVED\",
+  \"note\": \"string\"
+}", "options": {"raw": {"language": "json"}}},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/customer/requests/:requestId/reports/:reportId/parts/:partId/decision", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "customer", "requests", ":requestId", "reports", ":reportId", "parts", ":partId", "decision"], "variable": [{"key": "requestId", "value": "1"}, {"key": "reportId", "value": "1"}, {"key": "partId", "value": "1"}]}
+          }
+        },
+        {
+          "name": "PUT /api/v1/tears/customer/requests/{requestId}/reports/{reportId}/parts/decisions – قرارات لعدة قطع دفعة واحدة",
+          "request": {
+            "method": "PUT",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}, {"key": "Content-Type", "value": "application/json"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "body": {"mode": "raw", "raw": "{
+  \"decisions\": [
+    {
+      \"partId\": 0,
+      \"decision\": \"APPROVED\",
+      \"note\": \"string\"
+    }
+  ]
+}", "options": {"raw": {"language": "json"}}},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/customer/requests/:requestId/reports/:reportId/parts/decisions", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "customer", "requests", ":requestId", "reports", ":reportId", "parts", "decisions"], "variable": [{"key": "requestId", "value": "1"}, {"key": "reportId", "value": "1"}]}
+          }
+        },
+        {
+          "name": "GET /api/v1/tears/customer/requests/{requestId}/approval/history – سجل قرارات ودفعات العميل",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/customer/requests/:requestId/approval/history", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "customer", "requests", ":requestId", "approval", "history"], "variable": [{"key": "requestId", "value": "1"}]}
+          }
+        },
+        {
+          "name": "POST /api/v1/tears/customer/requests/{requestId}/final-payment/discount-preview – معاينة خصم كوبون دفعة التقرير",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}, {"key": "Content-Type", "value": "application/json"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "body": {"mode": "raw", "raw": "{
+  \"couponCode\": \"string\"
+}", "options": {"raw": {"language": "json"}}},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/customer/requests/:requestId/final-payment/discount-preview", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "customer", "requests", ":requestId", "final-payment", "discount-preview"], "variable": [{"key": "requestId", "value": "1"}]}
+          }
+        },
+        {
+          "name": "PUT /api/v1/tears/customer/requests/{requestId}/reject – رفض التقرير مع سبب",
+          "request": {
+            "method": "PUT",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}, {"key": "Content-Type", "value": "application/json"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "body": {"mode": "raw", "raw": "{
+  \"customerNote\": \"string\"
+}", "options": {"raw": {"language": "json"}}},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/customer/requests/:requestId/reject", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "customer", "requests", ":requestId", "reject"], "variable": [{"key": "requestId", "value": "1"}]}
+          }
+        },
+        {
+          "name": "PUT /api/v1/tears/customer/requests/{requestId}/modify – طلب تعديل التقرير",
+          "request": {
+            "method": "PUT",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}, {"key": "Content-Type", "value": "application/json"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "body": {"mode": "raw", "raw": "{
+  \"parts\": [
+    {
+      \"partId\": 0,
+      \"quantity\": 0
+    }
+  ]
+}", "options": {"raw": {"language": "json"}}},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/customer/requests/:requestId/modify", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "customer", "requests", ":requestId", "modify"], "variable": [{"key": "requestId", "value": "1"}]}
+          }
+        },
+        {
+          "name": "PUT /api/v1/tears/customer/requests/{requestId}/delivery – تحديد موعد وطريقة التسليم",
+          "request": {
+            "method": "PUT",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}, {"key": "Content-Type", "value": "application/json"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "body": {"mode": "raw", "raw": "{
+  \"locationId\": 0,
+  \"deliveryDate\": \"2026-12-31\",
+  \"deliveryTime\": \"10:00:00\"
+}", "options": {"raw": {"language": "json"}}},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/customer/requests/:requestId/delivery", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "customer", "requests", ":requestId", "delivery"], "variable": [{"key": "requestId", "value": "1"}]}
+          }
+        },
+        {
+          "name": "POST /api/v1/tears/customer/requests/{requestId}/warranty – طلب ضمان (multipart: dto نص JSON + images)",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "body": {"mode": "formdata", "formdata": [{"key": "dto", "type": "text", "value": ""}, {"key": "images", "type": "file", "src": []}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/customer/requests/:requestId/warranty", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "customer", "requests", ":requestId", "warranty"], "variable": [{"key": "requestId", "value": "1"}]}
+          }
+        },
+        {
+          "name": "GET /api/v1/tears/customer/requests/warranty – طلبات الضمان الخاصة بي",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/customer/requests/warranty", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "customer", "requests", "warranty"]}
+          }
+        },
+        {
+          "name": "GET /api/v1/tears/customer/requests/warranty/{id}/details – تفاصيل طلب ضمان",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/customer/requests/warranty/:id/details", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "customer", "requests", "warranty", ":id", "details"], "variable": [{"key": "id", "value": "1"}]}
+          }
+        }
+      ]
+    },
+    {
+      "name": "الدفع و Moyasar Payments",
+      "item": [
+        {
+          "name": "POST /api/v1/tears/payment/checkout – الدفعة الأولى عبر صفحة فاتورة Moyasar (رابط checkoutUrl)",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}, {"key": "Content-Type", "value": "application/json"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "body": {"mode": "raw", "raw": "{
+  \"carId\": 0,
+  \"serviceOption\": \"string\",
+  \"hydraulicTruck\": false,
+  \"problemDescription\": \"string\",
+  \"locationId\": 0,
+  \"appointmentDate\": \"2026-12-31\",
+  \"appointmentTime\": \"10:00:00\",
+  \"couponCode\": \"string\",
+  \"paymentMethod\": \"string\"
+}", "options": {"raw": {"language": "json"}}},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/payment/checkout", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "payment", "checkout"]}
+          }
+        },
+        {
+          "name": "GET /api/v1/tears/payment/intent/{paymentIntentId}/result – نتيجة محاولة دفع (للتحقق بعد العودة من صفحة الدفع)",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/payment/intent/:paymentIntentId/result", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "payment", "intent", ":paymentIntentId", "result"], "variable": [{"key": "paymentIntentId", "value": "1"}]}
+          }
+        },
+        {
+          "name": "POST /api/v1/tears/payment/wallet/pay-request – إنشاء الطلب ودفع الدفعة الأولى من المحفظة",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}, {"key": "Content-Type", "value": "application/json"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "body": {"mode": "raw", "raw": "{
+  \"carId\": 0,
+  \"serviceOption\": \"string\",
+  \"hydraulicTruck\": false,
+  \"problemDescription\": \"string\",
+  \"locationId\": 0,
+  \"appointmentDate\": \"2026-12-31\",
+  \"appointmentTime\": \"10:00:00\",
+  \"couponCode\": \"string\",
+  \"paymentMethod\": \"string\"
+}", "options": {"raw": {"language": "json"}}},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/payment/wallet/pay-request", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "payment", "wallet", "pay-request"]}
+          }
+        },
+        {
+          "name": "POST /api/v1/tears/payment/requests/{requestId}/final-payment – رابط دفع القطع المعتمدة عبر فاتورة Moyasar",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/payment/requests/:requestId/final-payment", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "payment", "requests", ":requestId", "final-payment"], "query": [{"key": "couponCode", "value": "", "disabled": true}], "variable": [{"key": "requestId", "value": "1"}]}
+          }
+        },
+        {
+          "name": "POST /api/v1/tears/payment/mobile/prepare – تحضير الدفعة الأولى لـ Moyasar SDK (أو تأكيد مباشر بكوبون 100%)",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}, {"key": "Content-Type", "value": "application/json"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "body": {"mode": "raw", "raw": "{
+  \"carId\": 0,
+  \"serviceOption\": \"string\",
+  \"hydraulicTruck\": false,
+  \"problemDescription\": \"string\",
+  \"locationId\": 0,
+  \"appointmentDate\": \"2026-12-31\",
+  \"appointmentTime\": \"10:00:00\",
+  \"couponCode\": \"string\",
+  \"paymentMethod\": \"string\"
+}", "options": {"raw": {"language": "json"}}},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/payment/mobile/prepare", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "payment", "mobile", "prepare"]}
+          }
+        },
+        {
+          "name": "POST /api/v1/tears/payment/mobile/confirm – تأكيد الدفعة الأولى بعد نجاحها في Moyasar SDK",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}, {"key": "Content-Type", "value": "application/json"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "body": {"mode": "raw", "raw": "{
+  \"paymentAttemptId\": 0,
+  \"paymentId\": \"string\"
+}", "options": {"raw": {"language": "json"}}},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/payment/mobile/confirm", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "payment", "mobile", "confirm"]}
+          }
+        },
+        {
+          "name": "POST /api/v1/tears/payment/mobile/final/confirm – تأكيد دفعة القطع بعد نجاحها في Moyasar SDK",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}, {"key": "Content-Type", "value": "application/json"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "body": {"mode": "raw", "raw": "{
+  \"paymentAttemptId\": 0,
+  \"paymentId\": \"string\"
+}", "options": {"raw": {"language": "json"}}},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/payment/mobile/final/confirm", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "payment", "mobile", "final", "confirm"]}
+          }
+        },
+        {
+          "name": "POST /api/v1/tears/payment/mobile/final/prepare/{requestId} – تحضير دفعة القطع لـ Moyasar SDK (كوبون اختياري؛ 100% = PAID مباشرة)",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/payment/mobile/final/prepare/:requestId", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "payment", "mobile", "final", "prepare", ":requestId"], "query": [{"key": "couponCode", "value": "", "disabled": true}], "variable": [{"key": "requestId", "value": "1"}]}
+          }
+        }
+      ]
+    },
+    {
+      "name": "المحفظة Wallet",
+      "item": [
+        {
+          "name": "GET /api/v1/tears/wallet/me – رصيد المحفظة",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/wallet/me", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "wallet", "me"]}
+          }
+        },
+        {
+          "name": "GET /api/v1/tears/wallet/transactions – سجل معاملات المحفظة",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/wallet/transactions", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "wallet", "transactions"]}
+          }
+        },
+        {
+          "name": "POST /api/v1/tears/wallet/topup/mobile/prepare – تحضير شحن المحفظة لـ Moyasar SDK (amount بالهللة ≥ 100)",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}, {"key": "Content-Type", "value": "application/json"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "body": {"mode": "raw", "raw": "{
+  \"amount\": 0
+}", "options": {"raw": {"language": "json"}}},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/wallet/topup/mobile/prepare", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "wallet", "topup", "mobile", "prepare"]}
+          }
+        },
+        {
+          "name": "POST /api/v1/tears/wallet/topup/mobile/confirm – تأكيد الشحن بعد نجاحه في Moyasar",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}, {"key": "Content-Type", "value": "application/json"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "body": {"mode": "raw", "raw": "{
+  \"paymentAttemptId\": 0,
+  \"paymentId\": \"string\"
+}", "options": {"raw": {"language": "json"}}},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/wallet/topup/mobile/confirm", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "wallet", "topup", "mobile", "confirm"]}
+          }
+        },
+        {
+          "name": "POST /api/v1/tears/wallet/initial – إنشاء الطلب ودفع الدفعة الأولى من المحفظة (مسار مكافئ لـ payment/wallet/pay-request)",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}, {"key": "Content-Type", "value": "application/json"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "body": {"mode": "raw", "raw": "{
+  \"carId\": 0,
+  \"serviceOption\": \"string\",
+  \"hydraulicTruck\": false,
+  \"problemDescription\": \"string\",
+  \"locationId\": 0,
+  \"appointmentDate\": \"2026-12-31\",
+  \"appointmentTime\": \"10:00:00\",
+  \"couponCode\": \"string\",
+  \"paymentMethod\": \"string\"
+}", "options": {"raw": {"language": "json"}}},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/wallet/initial", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "wallet", "initial"]}
+          }
+        },
+        {
+          "name": "POST /api/v1/tears/wallet/final/{requestId} – دفع القطع المعتمدة من المحفظة مع كوبون اختياري",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/wallet/final/:requestId", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "wallet", "final", ":requestId"], "query": [{"key": "couponCode", "value": "", "disabled": true}], "variable": [{"key": "requestId", "value": "1"}]}
+          }
+        }
+      ]
+    },
+    {
+      "name": "الكوبونات Coupons",
+      "item": [
+        {
+          "name": "POST /api/v1/tears/coupons/new – إنشاء كوبون؛ يعيد كيان Coupon",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}, {"key": "Content-Type", "value": "application/json"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "body": {"mode": "raw", "raw": "{
+  \"code\": \"string\",
+  \"title\": \"string\",
+  \"description\": \"string\",
+  \"discountPercentage\": 0,
+  \"fixedDiscount\": 0,
+  \"usageLimit\": 0,
+  \"minimumOrderPrice\": 0,
+  \"maxDiscountAmount\": 0,
+  \"expiryDate\": \"2026-12-31\",
+  \"activationDate\": \"2026-12-31T10:00:00\",
+  \"oneTimePerUser\": false,
+  \"eligibleCustomerIds\": [
+    0
+  ],
+  \"serviceOption\": \"ALL\",
+  \"couponType\": \"GENERAL\",
+  \"applicableStage\": \"SERVICE\",
+  \"ownerCustomerId\": 0,
+  \"rewardType\": \"FIXED\",
+  \"rewardValue\": 0.0
+}", "options": {"raw": {"language": "json"}}},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/coupons/new", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "coupons", "new"]}
+          }
+        },
+        {
+          "name": "PATCH /api/v1/tears/coupons/update/{id} – تعديل كوبون (الحقول null لا تتغير)",
+          "request": {
+            "method": "PATCH",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}, {"key": "Content-Type", "value": "application/json"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "body": {"mode": "raw", "raw": "{
+  \"title\": \"string\",
+  \"description\": \"string\",
+  \"serviceOption\": \"ALL\",
+  \"code\": \"string\",
+  \"discountPercentage\": 0,
+  \"fixedDiscount\": 0,
+  \"maxDiscountAmount\": 0,
+  \"minimumOrderPrice\": 0,
+  \"usageLimit\": 0,
+  \"customerType\": \"ALL_CUSTOMERS\",
+  \"expiryDate\": \"2026-12-31\",
+  \"updatedAt\": \"2026-12-31T10:00:00\",
+  \"activationDate\": \"2026-12-31T10:00:00\",
+  \"eligibleCustomerIds\": [
+    0
+  ],
+  \"oneTimePerUser\": false,
+  \"couponType\": \"GENERAL\",
+  \"applicableStage\": \"SERVICE\",
+  \"ownerCustomerId\": 0,
+  \"rewardType\": \"FIXED\",
+  \"rewardValue\": 0.0
+}", "options": {"raw": {"language": "json"}}},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/coupons/update/:id", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "coupons", "update", ":id"], "variable": [{"key": "id", "value": "1"}]}
+          }
+        },
+        {
+          "name": "GET /api/v1/tears/coupons/all – كل الكوبونات (كيانات)",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/coupons/all", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "coupons", "all"]}
+          }
+        },
+        {
+          "name": "GET /api/v1/tears/coupons/admin/stats – إحصاءات الكوبونات",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/coupons/admin/stats", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "coupons", "admin", "stats"]}
+          }
+        },
+        {
+          "name": "GET /api/v1/tears/coupons/admin/all – قائمة الكوبونات للإدارة",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/coupons/admin/all", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "coupons", "admin", "all"]}
+          }
+        },
+        {
+          "name": "GET /api/v1/tears/coupons/admin/search – بحث الكوبونات",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/coupons/admin/search", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "coupons", "admin", "search"], "query": [{"key": "search", "value": "", "disabled": true}]}
+          }
+        },
+        {
+          "name": "PUT /api/v1/tears/coupons/disable/{id} – تعطيل كوبون",
+          "request": {
+            "method": "PUT",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/coupons/disable/:id", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "coupons", "disable", ":id"], "variable": [{"key": "id", "value": "1"}]}
+          }
+        },
+        {
+          "name": "PUT /api/v1/tears/coupons/enable/{id} – تفعيل كوبون",
+          "request": {
+            "method": "PUT",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/coupons/enable/:id", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "coupons", "enable", ":id"], "variable": [{"key": "id", "value": "1"}]}
+          }
+        },
+        {
+          "name": "DELETE /api/v1/tears/coupons/delete/{id} – حذف كوبون (يُرفض إن كان له استخدامات)",
+          "request": {
+            "method": "DELETE",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/coupons/delete/:id", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "coupons", "delete", ":id"], "variable": [{"key": "id", "value": "1"}]}
+          }
+        },
+        {
+          "name": "GET /api/v1/tears/coupons/admin/customers – العملاء لاختيارهم في كوبون خاص (اسم وجوال)",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/coupons/admin/customers", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "coupons", "admin", "customers"]}
+          }
+        },
+        {
+          "name": "GET /api/v1/tears/coupons/admin/{couponId}/usages – سجل استخدامات كوبون",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/coupons/admin/:couponId/usages", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "coupons", "admin", ":couponId", "usages"], "query": [{"key": "page", "value": "", "disabled": true}, {"key": "size", "value": "", "disabled": true}], "variable": [{"key": "couponId", "value": "1"}]}
+          }
+        },
+        {
+          "name": "GET /api/v1/tears/coupons/admin/customers/{customerId}/balance – رصيد كوبونات عميل",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/coupons/admin/customers/:customerId/balance", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "coupons", "admin", "customers", ":customerId", "balance"], "variable": [{"key": "customerId", "value": "1"}]}
+          }
+        },
+        {
+          "name": "GET /api/v1/tears/coupons/admin/customers/{customerId}/balance/transactions – حركات رصيد كوبونات عميل",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/coupons/admin/customers/:customerId/balance/transactions", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "coupons", "admin", "customers", ":customerId", "balance", "transactions"], "query": [{"key": "page", "value": "", "disabled": true}, {"key": "size", "value": "", "disabled": true}], "variable": [{"key": "customerId", "value": "1"}]}
+          }
+        },
+        {
+          "name": "GET /api/v1/tears/coupons/admin/withdrawals – طلبات سحب رصيد الكوبونات",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/coupons/admin/withdrawals", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "coupons", "admin", "withdrawals"], "query": [{"key": "status", "value": "", "disabled": true}, {"key": "page", "value": "", "disabled": true}, {"key": "size", "value": "", "disabled": true}]}
+          }
+        },
+        {
+          "name": "PUT /api/v1/tears/coupons/admin/withdrawals/{withdrawalId}/paid – اعتماد طلب سحب كمدفوع",
+          "request": {
+            "method": "PUT",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}, {"key": "Content-Type", "value": "application/json"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "body": {"mode": "raw", "raw": "{
+  \"payoutReference\": \"string\",
+  \"note\": \"string\"
+}", "options": {"raw": {"language": "json"}}},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/coupons/admin/withdrawals/:withdrawalId/paid", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "coupons", "admin", "withdrawals", ":withdrawalId", "paid"], "variable": [{"key": "withdrawalId", "value": "1"}]}
+          }
+        },
+        {
+          "name": "PUT /api/v1/tears/coupons/admin/withdrawals/{withdrawalId}/reject – رفض طلب سحب (يعيد الرصيد)",
+          "request": {
+            "method": "PUT",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}, {"key": "Content-Type", "value": "application/json"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "body": {"mode": "raw", "raw": "{
+  \"payoutReference\": \"string\",
+  \"note\": \"string\"
+}", "options": {"raw": {"language": "json"}}},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/coupons/admin/withdrawals/:withdrawalId/reject", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "coupons", "admin", "withdrawals", ":withdrawalId", "reject"], "variable": [{"key": "withdrawalId", "value": "1"}]}
+          }
+        },
+        {
+          "name": "POST /api/v1/tears/coupons/validate – التحقق من كوبون وحساب السعر للدفعة الأولى",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}, {"key": "Content-Type", "value": "application/json"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "body": {"mode": "raw", "raw": "{
+  \"couponCode\": \"string\",
+  \"totalPrice\": 0.0,
+  \"serviceOption\": \"string\",
+  \"hydraulicTruck\": false
+}", "options": {"raw": {"language": "json"}}},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/coupons/validate", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "coupons", "validate"]}
+          }
+        },
+        {
+          "name": "GET /api/v1/tears/coupons/customer/coupons – الكوبونات المتاحة لي",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/coupons/customer/coupons", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "coupons", "customer", "coupons"]}
+          }
+        },
+        {
+          "name": "GET /api/v1/tears/coupons/customer/owned – الكوبونات التي أملكها (تسويق/أصدقاء وعائلة)",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/coupons/customer/owned", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "coupons", "customer", "owned"]}
+          }
+        },
+        {
+          "name": "GET /api/v1/tears/coupons/customer/balance – رصيد عمولات كوبوناتي",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/coupons/customer/balance", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "coupons", "customer", "balance"]}
+          }
+        },
+        {
+          "name": "GET /api/v1/tears/coupons/customer/balance/transactions – حركات رصيد كوبوناتي",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/coupons/customer/balance/transactions", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "coupons", "customer", "balance", "transactions"], "query": [{"key": "page", "value": "", "disabled": true}, {"key": "size", "value": "", "disabled": true}]}
+          }
+        },
+        {
+          "name": "POST /api/v1/tears/coupons/customer/balance/transfer-to-wallet – تحويل رصيد كوبون للمحفظة",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}, {"key": "Content-Type", "value": "application/json"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "body": {"mode": "raw", "raw": "{
+  \"balanceKind\": \"GENERAL\",
+  \"amount\": 0
+}", "options": {"raw": {"language": "json"}}},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/coupons/customer/balance/transfer-to-wallet", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "coupons", "customer", "balance", "transfer-to-wallet"]}
+          }
+        },
+        {
+          "name": "POST /api/v1/tears/coupons/customer/withdrawals – طلب سحب رصيد كوبون التسويق إلى IBAN",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}, {"key": "Content-Type", "value": "application/json"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "body": {"mode": "raw", "raw": "{
+  \"amount\": 0,
+  \"iban\": \"string\",
+  \"balanceKind\": \"GENERAL\",
+  \"note\": \"string\"
+}", "options": {"raw": {"language": "json"}}},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/coupons/customer/withdrawals", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "coupons", "customer", "withdrawals"]}
+          }
+        },
+        {
+          "name": "GET /api/v1/tears/coupons/customer/withdrawals – طلبات السحب الخاصة بي",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/coupons/customer/withdrawals", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "coupons", "customer", "withdrawals"], "query": [{"key": "page", "value": "", "disabled": true}, {"key": "size", "value": "", "disabled": true}]}
+          }
+        }
+      ]
+    },
+    {
+      "name": "الإشعارات Notifications",
+      "item": [
+        {
+          "name": "GET /api/v1/tears/notifications/my-notification – إشعاراتي (الكل، أو صفحة مع page/size، أو غير المقروء)",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/notifications/my-notification", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "notifications", "my-notification"], "query": [{"key": "page", "value": "", "disabled": true}, {"key": "size", "value": "", "disabled": true}, {"key": "unreadOnly", "value": "", "disabled": true}, {"key": "lang", "value": "", "disabled": true}]}
+          }
+        },
+        {
+          "name": "GET /api/v1/tears/notifications/unread-count – عدد غير المقروء (في data)",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/notifications/unread-count", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "notifications", "unread-count"]}
+          }
+        },
+        {
+          "name": "PUT /api/v1/tears/notifications/notification/{id}/read – تعليم إشعار مقروءًا",
+          "request": {
+            "method": "PUT",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/notifications/notification/:id/read", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "notifications", "notification", ":id", "read"], "variable": [{"key": "id", "value": "1"}]}
+          }
+        },
+        {
+          "name": "PUT /api/v1/tears/notifications/read-all – تعليم الكل مقروءًا",
+          "request": {
+            "method": "PUT",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/notifications/read-all", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "notifications", "read-all"]}
+          }
+        },
+        {
+          "name": "POST /api/v1/tears/notifications/device – تسجيل جهاز FCM",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}, {"key": "Content-Type", "value": "application/json"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "body": {"mode": "raw", "raw": "{
+  \"fcmToken\": \"string\",
+  \"deviceType\": \"string\"
+}", "options": {"raw": {"language": "json"}}},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/notifications/device", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "notifications", "device"]}
+          }
+        },
+        {
+          "name": "DELETE /api/v1/tears/notifications/notifications/device – إلغاء تسجيل جهاز FCM (جسم JSON مع DELETE)",
+          "request": {
+            "method": "DELETE",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}, {"key": "Content-Type", "value": "application/json"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "body": {"mode": "raw", "raw": "{
+  \"fcmToken\": \"string\"
+}", "options": {"raw": {"language": "json"}}},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/notifications/notifications/device", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "notifications", "notifications", "device"]}
+          }
+        },
+        {
+          "name": "GET /api/v1/tears/notifications/admin/devices – كل الأجهزة المسجلة (فحص الأدمن داخل الكود؛ يعيد 400 لغير الأدمن)",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/notifications/admin/devices", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "notifications", "admin", "devices"]}
+          }
+        },
+        {
+          "name": "GET /api/v1/tears/notifications/notification/{id}/request-summary – ملخص الطلب المرتبط بإشعار",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/notifications/notification/:id/request-summary", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "notifications", "notification", ":id", "request-summary"], "variable": [{"key": "id", "value": "1"}]}
+          }
+        }
+      ]
+    },
+    {
+      "name": "الدردشة REST Chat",
+      "item": [
+        {
+          "name": "POST /api/v1/chat/send – إرسال رسالة عبر REST (بديل STOMP)",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}, {"key": "Content-Type", "value": "application/json"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "body": {"mode": "raw", "raw": "{
+  \"roomId\": 0,
+  \"type\": \"TEXT\",
+  \"message\": \"string\",
+  \"fileUrl\": \"string\",
+  \"fileName\": \"string\",
+  \"fileSize\": 0,
+  \"voiceDuration\": 0
+}", "options": {"raw": {"language": "json"}}},
+            "url": {"raw": "{{baseUrl}}/api/v1/chat/send", "host": ["{{baseUrl}}"], "path": ["api", "v1", "chat", "send"]}
+          }
+        },
+        {
+          "name": "GET /api/v1/chat/{roomId}/room – بيانات غرفة",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/chat/:roomId/room", "host": ["{{baseUrl}}"], "path": ["api", "v1", "chat", ":roomId", "room"], "variable": [{"key": "roomId", "value": "1"}]}
+          }
+        },
+        {
+          "name": "POST /api/v1/chat/upload – رفع ملف للدردشة (multipart، الحقل file) ويعيد الرابط",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "body": {"mode": "formdata", "formdata": [{"key": "file", "type": "file", "src": []}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/chat/upload", "host": ["{{baseUrl}}"], "path": ["api", "v1", "chat", "upload"]}
+          }
+        },
+        {
+          "name": "GET /api/v1/chat/{roomId}/messages – رسائل الغرفة بصفحات",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/chat/:roomId/messages", "host": ["{{baseUrl}}"], "path": ["api", "v1", "chat", ":roomId", "messages"], "query": [{"key": "page", "value": "", "disabled": true}, {"key": "size", "value": "", "disabled": true}], "variable": [{"key": "roomId", "value": "1"}]}
+          }
+        },
+        {
+          "name": "PUT /api/v1/chat/{roomId}/read – تعليم رسائل الغرفة مقروءة",
+          "request": {
+            "method": "PUT",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/chat/:roomId/read", "host": ["{{baseUrl}}"], "path": ["api", "v1", "chat", ":roomId", "read"], "variable": [{"key": "roomId", "value": "1"}]}
+          }
+        },
+        {
+          "name": "GET /api/v1/chat/{roomId}/online – هل الطرف الآخر متصل",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/chat/:roomId/online", "host": ["{{baseUrl}}"], "path": ["api", "v1", "chat", ":roomId", "online"], "variable": [{"key": "roomId", "value": "1"}]}
+          }
+        },
+        {
+          "name": "POST /api/v1/chat/direct/{employeeId} – إنشاء/جلب غرفة مباشرة مع موظف",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/chat/direct/:employeeId", "host": ["{{baseUrl}}"], "path": ["api", "v1", "chat", "direct", ":employeeId"], "variable": [{"key": "employeeId", "value": "1"}]}
+          }
+        },
+        {
+          "name": "GET /api/v1/chat/my-rooms – غرفي",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/chat/my-rooms", "host": ["{{baseUrl}}"], "path": ["api", "v1", "chat", "my-rooms"]}
+          }
+        }
+      ]
+    },
+    {
+      "name": "طلبات الموظف (الفني) Employee Requests",
+      "item": [
+        {
+          "name": "GET /api/v1/tears/employee/requests/my/requests – طلباتي كموظف (فلترة بالحالة والنوع)",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/employee/requests/my/requests", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "employee", "requests", "my", "requests"], "query": [{"key": "status", "value": "", "disabled": true}, {"key": "type", "value": "", "disabled": true}]}
+          }
+        },
+        {
+          "name": "GET /api/v1/tears/employee/requests/details/{id} – تفاصيل طلب للموظف",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/employee/requests/details/:id", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "employee", "requests", "details", ":id"], "variable": [{"key": "id", "value": "1"}]}
+          }
+        },
+        {
+          "name": "GET /api/v1/tears/employee/requests/requests/count/all – عدد كل الطلبات",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/employee/requests/requests/count/all", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "employee", "requests", "requests", "count", "all"]}
+          }
+        },
+        {
+          "name": "GET /api/v1/tears/employee/requests/my/requests/count – عدد طلباتي",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/employee/requests/my/requests/count", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "employee", "requests", "my", "requests", "count"]}
+          }
+        },
+        {
+          "name": "GET /api/v1/tears/employee/requests/requests/search – بحث كل الطلبات برقم الطلب أو اللوحة",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/employee/requests/requests/search", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "employee", "requests", "requests", "search"], "query": [{"key": "orderNumber", "value": "", "disabled": true}, {"key": "plateArabic", "value": "", "disabled": true}, {"key": "plateEnglish", "value": "", "disabled": true}]}
+          }
+        },
+        {
+          "name": "GET /api/v1/tears/employee/requests/my/search – بحث في طلباتي",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/employee/requests/my/search", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "employee", "requests", "my", "search"], "query": [{"key": "orderNumber", "value": "", "disabled": true}, {"key": "plateArabic", "value": "", "disabled": true}, {"key": "plateEnglish", "value": "", "disabled": true}]}
+          }
+        },
+        {
+          "name": "PUT /api/v1/tears/employee/requests/{id}/status – تغيير حالة الطلب (الفني المسند فقط، وفق جدول الانتقالات)",
+          "request": {
+            "method": "PUT",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}, {"key": "Content-Type", "value": "application/json"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "body": {"mode": "raw", "raw": "{
+  \"status\": \"NEW\",
+  \"note\": \"string\"
+}", "options": {"raw": {"language": "json"}}},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/employee/requests/:id/status", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "employee", "requests", ":id", "status"], "variable": [{"key": "id", "value": "1"}]}
+          }
+        },
+        {
+          "name": "POST /api/v1/tears/employee/requests/{id}/receive – استلام السيارة: رفع صور (≥5 تنقل إلى RECEIVED) مع ملاحظة",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "body": {"mode": "formdata", "formdata": [{"key": "images", "type": "file", "src": []}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/employee/requests/:id/receive", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "employee", "requests", ":id", "receive"], "query": [{"key": "note", "value": "", "disabled": true}], "variable": [{"key": "id", "value": "1"}]}
+          }
+        },
+        {
+          "name": "POST /api/v1/tears/employee/requests/{id}/receive/images – رفع صور استلام إضافية",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "body": {"mode": "formdata", "formdata": [{"key": "images", "type": "file", "src": []}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/employee/requests/:id/receive/images", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "employee", "requests", ":id", "receive", "images"], "variable": [{"key": "id", "value": "1"}]}
+          }
+        },
+        {
+          "name": "DELETE /api/v1/tears/employee/requests/{id}/receive/images/{imageId} – حذف صورة استلام قبل الاكتمال",
+          "request": {
+            "method": "DELETE",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/employee/requests/:id/receive/images/:imageId", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "employee", "requests", ":id", "receive", "images", ":imageId"], "variable": [{"key": "id", "value": "1"}, {"key": "imageId", "value": "1"}]}
+          }
+        },
+        {
+          "name": "POST /api/v1/tears/employee/requests/{id}/receive/complete – إكمال الاستلام (يتطلب 5 صور محفوظة)",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/employee/requests/:id/receive/complete", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "employee", "requests", ":id", "receive", "complete"], "query": [{"key": "note", "value": "", "disabled": true}], "variable": [{"key": "id", "value": "1"}]}
+          }
+        },
+        {
+          "name": "GET /api/v1/tears/employee/requests/{id}/timeline – الخط الزمني للموظف",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/employee/requests/:id/timeline", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "employee", "requests", ":id", "timeline"], "variable": [{"key": "id", "value": "1"}]}
+          }
+        },
+        {
+          "name": "POST /api/v1/tears/employee/requests/{id}/add-parts – تسجيل قطع (ينقل INSPECTION_IN_PROGRESS إلى PARTS_REGISTERING)",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}, {"key": "Content-Type", "value": "application/json"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "body": {"mode": "raw", "raw": "{
+  \"generalNote\": \"string\",
+  \"parts\": [
+    {
+      \"name\": \"string\",
+      \"type\": \"string\",
+      \"quantity\": 0,
+      \"laborCost\": 0,
+      \"notes\": \"string\",
+      \"finalPrice\": 0
+    }
+  ]
+}", "options": {"raw": {"language": "json"}}},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/employee/requests/:id/add-parts", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "employee", "requests", ":id", "add-parts"], "variable": [{"key": "id", "value": "1"}]}
+          }
+        },
+        {
+          "name": "GET /api/v1/tears/employee/requests/{id}/pricing-employees – موظفو التسعير المتاحون",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/employee/requests/:id/pricing-employees", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "employee", "requests", ":id", "pricing-employees"], "variable": [{"key": "id", "value": "1"}]}
+          }
+        },
+        {
+          "name": "POST /api/v1/tears/employee/requests/{id}/assign-pricing-employee – اختيار موظف تسعير للطلب",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}, {"key": "Content-Type", "value": "application/json"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "body": {"mode": "raw", "raw": "{
+  \"pricingEmployeeId\": 0
+}", "options": {"raw": {"language": "json"}}},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/employee/requests/:id/assign-pricing-employee", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "employee", "requests", ":id", "assign-pricing-employee"], "variable": [{"key": "id", "value": "1"}]}
+          }
+        },
+        {
+          "name": "PUT /api/v1/tears/employee/requests/{id}/parts/{partId} – تعديل قطعة",
+          "request": {
+            "method": "PUT",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}, {"key": "Content-Type", "value": "application/json"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "body": {"mode": "raw", "raw": "{
+  \"name\": \"string\",
+  \"type\": \"string\",
+  \"quantity\": 0,
+  \"laborCost\": 0,
+  \"notes\": \"string\",
+  \"finalPrice\": 0
+}", "options": {"raw": {"language": "json"}}},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/employee/requests/:id/parts/:partId", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "employee", "requests", ":id", "parts", ":partId"], "variable": [{"key": "id", "value": "1"}, {"key": "partId", "value": "1"}]}
+          }
+        },
+        {
+          "name": "DELETE /api/v1/tears/employee/requests/{id}/parts/{partId} – حذف قطعة",
+          "request": {
+            "method": "DELETE",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/employee/requests/:id/parts/:partId", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "employee", "requests", ":id", "parts", ":partId"], "variable": [{"key": "id", "value": "1"}, {"key": "partId", "value": "1"}]}
+          }
+        },
+        {
+          "name": "PUT /api/v1/tears/employee/requests/{id}/pricing-employee – تغيير موظف التسعير المختار",
+          "request": {
+            "method": "PUT",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}, {"key": "Content-Type", "value": "application/json"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "body": {"mode": "raw", "raw": "{
+  \"pricingEmployeeId\": 0
+}", "options": {"raw": {"language": "json"}}},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/employee/requests/:id/pricing-employee", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "employee", "requests", ":id", "pricing-employee"], "variable": [{"key": "id", "value": "1"}]}
+          }
+        },
+        {
+          "name": "GET /api/v1/tears/employee/requests/{id}/pricing-summary – ملخص التسعير",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/employee/requests/:id/pricing-summary", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "employee", "requests", ":id", "pricing-summary"], "variable": [{"key": "id", "value": "1"}]}
+          }
+        },
+        {
+          "name": "POST /api/v1/tears/employee/requests/{id}/send-to-pricing – إرسال القطع للتسعير (PARTS_REGISTERING إلى PRICING)",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/employee/requests/:id/send-to-pricing", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "employee", "requests", ":id", "send-to-pricing"], "variable": [{"key": "id", "value": "1"}]}
+          }
+        },
+        {
+          "name": "GET /api/v1/tears/employee/requests/{id}/get-parts – قطع الطلب",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/employee/requests/:id/get-parts", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "employee", "requests", ":id", "get-parts"], "variable": [{"key": "id", "value": "1"}]}
+          }
+        },
+        {
+          "name": "GET /api/v1/tears/employee/requests/{requestId}/report – معاينة التقرير الحالي",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/employee/requests/:requestId/report", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "employee", "requests", ":requestId", "report"], "variable": [{"key": "requestId", "value": "1"}]}
+          }
+        },
+        {
+          "name": "GET /api/v1/tears/employee/requests/reports/{reportId}/preview – معاينة إصدار تقرير",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/employee/requests/reports/:reportId/preview", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "employee", "requests", "reports", ":reportId", "preview"], "variable": [{"key": "reportId", "value": "1"}]}
+          }
+        },
+        {
+          "name": "GET /api/v1/tears/employee/requests/reports/{reportId}/download – تنزيل إصدار تقرير PDF",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/employee/requests/reports/:reportId/download", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "employee", "requests", "reports", ":reportId", "download"], "variable": [{"key": "reportId", "value": "1"}]}
+          }
+        },
+        {
+          "name": "POST /api/v1/tears/employee/requests/{id}/reports – إنشاء تقرير الإصلاح من القطع المسعّرة",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/employee/requests/:id/reports", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "employee", "requests", ":id", "reports"], "variable": [{"key": "id", "value": "1"}]}
+          }
+        },
+        {
+          "name": "POST /api/v1/tears/employee/requests/{id}/reports/send – إرسال تقرير الإصلاح للعميل (العميل: WAITING_APPROVAL)",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/employee/requests/:id/reports/send", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "employee", "requests", ":id", "reports", "send"], "variable": [{"key": "id", "value": "1"}]}
+          }
+        },
+        {
+          "name": "POST /api/v1/tears/employee/requests/{id}/purchase/send – إرسال القطع المعتمدة المدفوعة للشراء (REPORT_WRITING إلى PURCHASING)",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}, {"key": "Content-Type", "value": "application/json"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "body": {"mode": "raw", "raw": "{
+  \"note\": \"string\"
+}", "options": {"raw": {"language": "json"}}},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/employee/requests/:id/purchase/send", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "employee", "requests", ":id", "purchase", "send"], "variable": [{"key": "id", "value": "1"}]}
+          }
+        },
+        {
+          "name": "GET /api/v1/tears/employee/requests/{id}/purchase – مهمة الشراء",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/employee/requests/:id/purchase", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "employee", "requests", ":id", "purchase"], "variable": [{"key": "id", "value": "1"}]}
+          }
+        },
+        {
+          "name": "POST /api/v1/tears/employee/requests/{id}/repair-invoices – رفع فاتورة الإصلاح (multipart: file + note)",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "body": {"mode": "formdata", "formdata": [{"key": "file", "type": "file", "src": []}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/employee/requests/:id/repair-invoices", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "employee", "requests", ":id", "repair-invoices"], "query": [{"key": "note", "value": "", "disabled": true}], "variable": [{"key": "id", "value": "1"}]}
+          }
+        },
+        {
+          "name": "GET /api/v1/tears/employee/requests/{id}/cycles – دورات الطلب",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/employee/requests/:id/cycles", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "employee", "requests", ":id", "cycles"], "variable": [{"key": "id", "value": "1"}]}
+          }
+        },
+        {
+          "name": "GET /api/v1/tears/employee/requests/{id}/reports/history – سجل تقارير الإصلاح",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/employee/requests/:id/reports/history", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "employee", "requests", ":id", "reports", "history"], "variable": [{"key": "id", "value": "1"}]}
+          }
+        },
+        {
+          "name": "GET /api/v1/tears/employee/requests/{id}/parts/payment-status – حالة دفع كل قطعة",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/employee/requests/:id/parts/payment-status", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "employee", "requests", ":id", "parts", "payment-status"], "variable": [{"key": "id", "value": "1"}]}
+          }
+        },
+        {
+          "name": "GET /api/v1/tears/employee/requests/{id}/pricing-cycles – دورات التسعير",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/employee/requests/:id/pricing-cycles", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "employee", "requests", ":id", "pricing-cycles"], "variable": [{"key": "id", "value": "1"}]}
+          }
+        },
+        {
+          "name": "GET /api/v1/tears/employee/requests/{id}/parts/history – سجل تغييرات القطع",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/employee/requests/:id/parts/history", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "employee", "requests", ":id", "parts", "history"], "variable": [{"key": "id", "value": "1"}]}
+          }
+        },
+        {
+          "name": "PUT /api/v1/tears/employee/requests/{requestId}/send-to-customer – إرسال التقرير للعميل (نسخة أخرى)",
+          "request": {
+            "method": "PUT",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/employee/requests/:requestId/send-to-customer", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "employee", "requests", ":requestId", "send-to-customer"], "variable": [{"key": "requestId", "value": "1"}]}
+          }
+        },
+        {
+          "name": "PATCH /api/v1/tears/employee/requests/warranty/{warrantyId}/status – تغيير حالة طلب ضمان (status كـ query)",
+          "request": {
+            "method": "PATCH",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/employee/requests/warranty/:warrantyId/status?status=", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "employee", "requests", "warranty", ":warrantyId", "status"], "query": [{"key": "status", "value": ""}], "variable": [{"key": "warrantyId", "value": "1"}]}
+          }
+        },
+        {
+          "name": "POST /api/v1/tears/employee/requests/warranty/{warrantyId}/receive – استلام سيارة الضمان مع صور",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "body": {"mode": "formdata", "formdata": [{"key": "images", "type": "file", "src": []}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/employee/requests/warranty/:warrantyId/receive", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "employee", "requests", "warranty", ":warrantyId", "receive"], "variable": [{"key": "warrantyId", "value": "1"}]}
+          }
+        },
+        {
+          "name": "GET /api/v1/tears/employee/requests/warranty/{warrantyId}/timeline – الخط الزمني للضمان",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/employee/requests/warranty/:warrantyId/timeline", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "employee", "requests", "warranty", ":warrantyId", "timeline"], "variable": [{"key": "warrantyId", "value": "1"}]}
+          }
+        },
+        {
+          "name": "GET /api/v1/tears/employee/requests/warranty/{warrantyId}/details – تفاصيل الضمان للموظف",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/employee/requests/warranty/:warrantyId/details", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "employee", "requests", "warranty", ":warrantyId", "details"], "variable": [{"key": "warrantyId", "value": "1"}]}
+          }
+        }
+      ]
+    },
+    {
+      "name": "التسعير والشراء Pricing",
+      "item": [
+        {
+          "name": "GET /api/v1/tears/pricing/requests/{requestId}/purchase – مهمة الشراء لموظف التسعير",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/pricing/requests/:requestId/purchase", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "pricing", "requests", ":requestId", "purchase"], "variable": [{"key": "requestId", "value": "1"}]}
+          }
+        },
+        {
+          "name": "POST /api/v1/tears/pricing/requests/{requestId}/purchase/invoices – رفع فاتورة شراء (multipart: file + note)",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "body": {"mode": "formdata", "formdata": [{"key": "file", "type": "file", "src": []}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/pricing/requests/:requestId/purchase/invoices", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "pricing", "requests", ":requestId", "purchase", "invoices"], "query": [{"key": "note", "value": "", "disabled": true}], "variable": [{"key": "requestId", "value": "1"}]}
+          }
+        },
+        {
+          "name": "PUT /api/v1/tears/pricing/requests/{requestId}/purchase/complete – إنهاء الشراء (بعد فاتورة شراء)",
+          "request": {
+            "method": "PUT",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/pricing/requests/:requestId/purchase/complete", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "pricing", "requests", ":requestId", "purchase", "complete"], "variable": [{"key": "requestId", "value": "1"}]}
+          }
+        },
+        {
+          "name": "PUT /api/v1/tears/pricing/requests/{requestId}/start – بدء التسعير (pricingStatus=PRICING)",
+          "request": {
+            "method": "PUT",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/pricing/requests/:requestId/start", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "pricing", "requests", ":requestId", "start"], "variable": [{"key": "requestId", "value": "1"}]}
+          }
+        },
+        {
+          "name": "GET /api/v1/tears/pricing/my/requests – طلبات التسعير الخاصة بي",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/pricing/my/requests", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "pricing", "my", "requests"]}
+          }
+        },
+        {
+          "name": "GET /api/v1/tears/pricing/requests/{id}/details – تفاصيل طلب للتسعير",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/pricing/requests/:id/details", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "pricing", "requests", ":id", "details"], "variable": [{"key": "id", "value": "1"}]}
+          }
+        },
+        {
+          "name": "PUT /api/v1/tears/pricing/requests/{requestId}/prising – حفظ أسعار القطع (اسم المسار prising كما في الكود)",
+          "request": {
+            "method": "PUT",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}, {"key": "Content-Type", "value": "application/json"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "body": {"mode": "raw", "raw": "{
+  \"parts\": [
+    {
+      \"partId\": 0,
+      \"finalPrice\": 0
+    }
+  ]
+}", "options": {"raw": {"language": "json"}}},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/pricing/requests/:requestId/prising", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "pricing", "requests", ":requestId", "prising"], "variable": [{"key": "requestId", "value": "1"}]}
+          }
+        },
+        {
+          "name": "PUT /api/v1/tears/pricing/requests/{requestId}/finish-pricing – إنهاء التسعير (PRICING إلى REPORT_WRITING)",
+          "request": {
+            "method": "PUT",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/pricing/requests/:requestId/finish-pricing", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "pricing", "requests", ":requestId", "finish-pricing"], "variable": [{"key": "requestId", "value": "1"}]}
+          }
+        },
+        {
+          "name": "GET /api/v1/tears/pricing/requests/{requestId}/approval-report/download – تنزيل تقرير الموافقة PDF",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/pricing/requests/:requestId/approval-report/download", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "pricing", "requests", ":requestId", "approval-report", "download"], "variable": [{"key": "requestId", "value": "1"}]}
+          }
+        },
+        {
+          "name": "GET /api/v1/tears/pricing/requests/{requestId}/download_report – تنزيل التقرير PDF",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/pricing/requests/:requestId/download_report", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "pricing", "requests", ":requestId", "download_report"], "variable": [{"key": "requestId", "value": "1"}]}
+          }
+        }
+      ]
+    },
+    {
+      "name": "التذاكر والدعم ومراجعة الضمان Tickets / Support",
+      "item": [
+        {
+          "name": "POST /api/v1/tears/ticket/creat – إنشاء تذكرة دعم (فني فقط؛ اسم المسار creat كما في الكود)",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}, {"key": "Content-Type", "value": "application/json"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "body": {"mode": "raw", "raw": "{
+  \"requestId\": 0,
+  \"problemType\": \"UNCLEAR_DIAGNOSIS\",
+  \"priority\": \"URGENT\",
+  \"description\": \"string\",
+  \"reportId\": 0,
+  \"partId\": 0,
+  \"targetStage\": \"NEW\",
+  \"rollbackReason\": \"string\"
+}", "options": {"raw": {"language": "json"}}},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/ticket/creat", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "ticket", "creat"]}
+          }
+        },
+        {
+          "name": "GET /api/v1/tears/ticket/ticket/{ticketId}/room – غرفة دردشة التذكرة",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/ticket/ticket/:ticketId/room", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "ticket", "ticket", ":ticketId", "room"], "variable": [{"key": "ticketId", "value": "1"}]}
+          }
+        },
+        {
+          "name": "GET /api/v1/tears/ticket/my – تذاكري",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/ticket/my", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "ticket", "my"]}
+          }
+        },
+        {
+          "name": "GET /api/v1/tears/ticket/details/{ticketId} – تفاصيل تذكرة",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/ticket/details/:ticketId", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "ticket", "details", ":ticketId"], "variable": [{"key": "ticketId", "value": "1"}]}
+          }
+        },
+        {
+          "name": "PUT /api/v1/tears/ticket/update/{ticketId}/status – تغيير حالة تذكرة (الدعم)",
+          "request": {
+            "method": "PUT",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}, {"key": "Content-Type", "value": "application/json"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "body": {"mode": "raw", "raw": "{
+  \"status\": \"ACTIVE\"
+}", "options": {"raw": {"language": "json"}}},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/ticket/update/:ticketId/status", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "ticket", "update", ":ticketId", "status"], "variable": [{"key": "ticketId", "value": "1"}]}
+          }
+        },
+        {
+          "name": "GET /api/v1/tears/ticket/search – بحث تذكرة برقم الطلب",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/ticket/search?orderNumber=", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "ticket", "search"], "query": [{"key": "orderNumber", "value": ""}]}
+          }
+        },
+        {
+          "name": "GET /api/v1/tears/ticket/support/all-ticket – كل التذاكر لموظف الدعم",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/ticket/support/all-ticket", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "ticket", "support", "all-ticket"], "query": [{"key": "status", "value": "", "disabled": true}]}
+          }
+        },
+        {
+          "name": "PUT /api/v1/tears/ticket/warranty/{id}/approve – قبول طلب ضمان (الدعم)",
+          "request": {
+            "method": "PUT",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/ticket/warranty/:id/approve", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "ticket", "warranty", ":id", "approve"], "variable": [{"key": "id", "value": "1"}]}
+          }
+        },
+        {
+          "name": "PUT /api/v1/tears/ticket/warranty/{id}/reject – رفض طلب ضمان مع سبب",
+          "request": {
+            "method": "PUT",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}, {"key": "Content-Type", "value": "application/json"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "body": {"mode": "raw", "raw": "{
+  \"reason\": \"string\"
+}", "options": {"raw": {"language": "json"}}},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/ticket/warranty/:id/reject", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "ticket", "warranty", ":id", "reject"], "variable": [{"key": "id", "value": "1"}]}
+          }
+        },
+        {
+          "name": "GET /api/v1/tears/ticket/support/count – عدد تذاكر الدعم",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/ticket/support/count", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "ticket", "support", "count"]}
+          }
+        },
+        {
+          "name": "GET /api/v1/tears/ticket/support/employees – موظفو الدعم",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/ticket/support/employees", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "ticket", "support", "employees"]}
+          }
+        },
+        {
+          "name": "GET /api/v1/tears/ticket/support/employees/search – بحث موظفي الدعم",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/ticket/support/employees/search?q=", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "ticket", "support", "employees", "search"], "query": [{"key": "q", "value": ""}]}
+          }
+        },
+        {
+          "name": "GET /api/v1/tears/ticket/support/tickets/search – بحث التذاكر",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/ticket/support/tickets/search?q=", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "ticket", "support", "tickets", "search"], "query": [{"key": "q", "value": ""}]}
+          }
+        }
+      ]
+    },
+    {
+      "name": "فواتير الشراء والإصلاح Invoices",
+      "item": [
+        {
+          "name": "GET /api/v1/tears/invoices/request/{requestId} – فواتير الشراء/الإصلاح لطلب (للموظف الرافع والإدارة)",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/invoices/request/:requestId", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "invoices", "request", ":requestId"], "variable": [{"key": "requestId", "value": "1"}]}
+          }
+        },
+        {
+          "name": "GET /api/v1/tears/invoices/{invoiceId} – بيانات فاتورة",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/invoices/:invoiceId", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "invoices", ":invoiceId"], "variable": [{"key": "invoiceId", "value": "1"}]}
+          }
+        },
+        {
+          "name": "GET /api/v1/tears/invoices/{invoiceId}/download – تنزيل ملف الفاتورة",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/invoices/:invoiceId/download", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "invoices", ":invoiceId", "download"], "variable": [{"key": "invoiceId", "value": "1"}]}
+          }
+        }
+      ]
+    },
+    {
+      "name": "لوحة الإدارة Admin Dashboard",
+      "item": [
+        {
+          "name": "GET /api/v1/tears/dashboard/get – بيانات لوحة التحكم العامة",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/dashboard/get", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "dashboard", "get"]}
+          }
+        },
+        {
+          "name": "PUT /api/v1/tears/dashboard/admin/reset-password – تعيين كلمة مرور أي حساب ADMIN بالبريد (بلا كلمة المرور القديمة)",
+          "request": {
+            "method": "PUT",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}, {"key": "Content-Type", "value": "application/json"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "body": {"mode": "raw", "raw": "{
+  \"email\": \"string\",
+  \"newPassword\": \"string\",
+  \"confirmPassword\": \"string\"
+}", "options": {"raw": {"language": "json"}}},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/dashboard/admin/reset-password", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "dashboard", "admin", "reset-password"]}
+          }
+        },
+        {
+          "name": "GET /api/v1/tears/dashboard/all/requests – كل الطلبات (ملخص)",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/dashboard/all/requests", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "dashboard", "all", "requests"]}
+          }
+        },
+        {
+          "name": "GET /api/v1/tears/dashboard/requests/unassigned – الطلبات غير المسندة",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/dashboard/requests/unassigned", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "dashboard", "requests", "unassigned"]}
+          }
+        },
+        {
+          "name": "POST /api/v1/tears/dashboard/assign – إسناد طلب (requestId و employeeId كـ query)",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/dashboard/assign?requestId=&employeeId=", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "dashboard", "assign"], "query": [{"key": "requestId", "value": ""}, {"key": "employeeId", "value": ""}]}
+          }
+        },
+        {
+          "name": "GET /api/v1/tears/dashboard/all/employees – قائمة الموظفين",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/dashboard/all/employees", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "dashboard", "all", "employees"]}
+          }
+        },
+        {
+          "name": "GET /api/v1/tears/dashboard/employees – لوحة الموظفين مع بحث",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/dashboard/employees", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "dashboard", "employees"], "query": [{"key": "search", "value": "", "disabled": true}]}
+          }
+        },
+        {
+          "name": "GET /api/v1/tears/dashboard/requests/search – بحث في الطلبات",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/dashboard/requests/search", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "dashboard", "requests", "search"], "query": [{"key": "search", "value": "", "disabled": true}]}
+          }
+        },
+        {
+          "name": "GET /api/v1/tears/dashboard/stats – إحصاءات لوحة التحكم حسب القسم",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/dashboard/stats", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "dashboard", "stats"], "query": [{"key": "section", "value": "", "disabled": true}]}
+          }
+        },
+        {
+          "name": "GET /api/v1/tears/dashboard/items – عناصر لوحة التحكم حسب القسم والحالة",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/dashboard/items", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "dashboard", "items"], "query": [{"key": "section", "value": "", "disabled": true}, {"key": "status", "value": "", "disabled": true}]}
+          }
+        },
+        {
+          "name": "GET /api/v1/tears/dashboard/contact – بيانات التواصل لعنصر (itemType + itemId)",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/dashboard/contact?itemType=&itemId=", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "dashboard", "contact"], "query": [{"key": "itemType", "value": ""}, {"key": "itemId", "value": ""}]}
+          }
+        },
+        {
+          "name": "POST /api/v1/tears/dashboard/admin/assign – إسناد طلب (نسخة أخرى)",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/dashboard/admin/assign?requestId=&employeeId=", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "dashboard", "admin", "assign"], "query": [{"key": "requestId", "value": ""}, {"key": "employeeId", "value": ""}]}
+          }
+        },
+        {
+          "name": "POST /api/v1/tears/dashboard/admin/add/employee – إنشاء حساب موظف؛ يعيد بيانات الدخول المؤقتة",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}, {"key": "Content-Type", "value": "application/json"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "body": {"mode": "raw", "raw": "{
+  \"fullName\": \"string\",
+  \"fullNameAr\": \"string\",
+  \"phoneNumber\": \"string\",
+  \"jobTitle\": \"TECHNICIAN\",
+  \"city\": \"MAKKAH\",
+  \"employeeRole\": \"TECHNICIAN\"
+}", "options": {"raw": {"language": "json"}}},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/dashboard/admin/add/employee", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "dashboard", "admin", "add", "employee"]}
+          }
+        },
+        {
+          "name": "PUT /api/v1/tears/dashboard/admin/employees/{id}/deactivate – تعطيل موظف",
+          "request": {
+            "method": "PUT",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/dashboard/admin/employees/:id/deactivate", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "dashboard", "admin", "employees", ":id", "deactivate"], "variable": [{"key": "id", "value": "1"}]}
+          }
+        },
+        {
+          "name": "GET /api/v1/tears/dashboard/statistics – إحصاءات زمنية (هجري/ميلادي، شهور/أيام)",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/dashboard/statistics", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "dashboard", "statistics"], "query": [{"key": "calendar", "value": "", "disabled": true}, {"key": "view", "value": "", "disabled": true}, {"key": "year", "value": "", "disabled": true}, {"key": "month", "value": "", "disabled": true}]}
+          }
+        },
+        {
+          "name": "GET /api/v1/tears/dashboard/employees/{employeeId}/completed-requests – طلبات الموظف المكتملة",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/dashboard/employees/:employeeId/completed-requests", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "dashboard", "employees", ":employeeId", "completed-requests"], "query": [{"key": "search", "value": "", "disabled": true}], "variable": [{"key": "employeeId", "value": "1"}]}
+          }
+        },
+        {
+          "name": "GET /api/v1/tears/dashboard/employees/{employeeId}/assigned-requests – طلبات الموظف المسندة حاليًا",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/dashboard/employees/:employeeId/assigned-requests", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "dashboard", "employees", ":employeeId", "assigned-requests"], "variable": [{"key": "employeeId", "value": "1"}]}
+          }
+        }
+      ]
+    },
+    {
+      "name": "إسناد الطلبات Admin Assignments",
+      "item": [
+        {
+          "name": "POST /api/v1/tears/admin/assignments/{requestId}/{employeeId} – إسناد طلب لموظف (فني/تسعير/دعم حسب دور الموظف)",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/admin/assignments/:requestId/:employeeId", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "admin", "assignments", ":requestId", ":employeeId"], "variable": [{"key": "requestId", "value": "1"}, {"key": "employeeId", "value": "1"}]}
+          }
+        },
+        {
+          "name": "PUT /api/v1/tears/admin/assignments/{requestId}/technician – تغيير الفني المسؤول عن الطلب",
+          "request": {
+            "method": "PUT",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}, {"key": "Content-Type", "value": "application/json"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "body": {"mode": "raw", "raw": "{
+  \"employeeId\": 0,
+  \"reason\": \"string\"
+}", "options": {"raw": {"language": "json"}}},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/admin/assignments/:requestId/technician", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "admin", "assignments", ":requestId", "technician"], "variable": [{"key": "requestId", "value": "1"}]}
+          }
+        },
+        {
+          "name": "PUT /api/v1/tears/admin/assignments/{requestId}/pricing-employee – تغيير موظف التسعير المسؤول",
+          "request": {
+            "method": "PUT",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}, {"key": "Content-Type", "value": "application/json"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "body": {"mode": "raw", "raw": "{
+  \"employeeId\": 0,
+  \"reason\": \"string\"
+}", "options": {"raw": {"language": "json"}}},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/admin/assignments/:requestId/pricing-employee", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "admin", "assignments", ":requestId", "pricing-employee"], "variable": [{"key": "requestId", "value": "1"}]}
+          }
+        }
+      ]
+    },
+    {
+      "name": "إدارة الطلبات والتقارير Admin Requests",
+      "item": [
+        {
+          "name": "POST /api/v1/tears/admin/requests/{requestId}/reports/send – إرسال تقرير التسعير للعميل من الإدارة",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/admin/requests/:requestId/reports/send", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "admin", "requests", ":requestId", "reports", "send"], "variable": [{"key": "requestId", "value": "1"}]}
+          }
+        },
+        {
+          "name": "GET /api/v1/tears/admin/requests/{requestId}/cycles – دورات الفحص/الإصلاح/التسعير للطلب",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/admin/requests/:requestId/cycles", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "admin", "requests", ":requestId", "cycles"], "variable": [{"key": "requestId", "value": "1"}]}
+          }
+        },
+        {
+          "name": "GET /api/v1/tears/admin/requests/{requestId}/purchase – مهمة الشراء وفواتيرها",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/admin/requests/:requestId/purchase", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "admin", "requests", ":requestId", "purchase"], "variable": [{"key": "requestId", "value": "1"}]}
+          }
+        },
+        {
+          "name": "PUT /api/v1/tears/admin/requests/{requestId}/status-override – فرض حالة موظف على الطلب (تجاوز إداري)",
+          "request": {
+            "method": "PUT",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}, {"key": "Content-Type", "value": "application/json"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "body": {"mode": "raw", "raw": "{
+  \"status\": \"NEW\",
+  \"reason\": \"string\"
+}", "options": {"raw": {"language": "json"}}},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/admin/requests/:requestId/status-override", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "admin", "requests", ":requestId", "status-override"], "variable": [{"key": "requestId", "value": "1"}]}
+          }
+        },
+        {
+          "name": "GET /api/v1/tears/admin/requests/{requestId}/parts – قطع الطلب",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/admin/requests/:requestId/parts", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "admin", "requests", ":requestId", "parts"], "variable": [{"key": "requestId", "value": "1"}]}
+          }
+        },
+        {
+          "name": "POST /api/v1/tears/admin/requests/{requestId}/parts – إضافة قطع من الإدارة",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}, {"key": "Content-Type", "value": "application/json"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "body": {"mode": "raw", "raw": "{
+  \"generalNote\": \"string\",
+  \"parts\": [
+    {
+      \"name\": \"string\",
+      \"type\": \"string\",
+      \"quantity\": 0,
+      \"laborCost\": 0,
+      \"notes\": \"string\",
+      \"finalPrice\": 0
+    }
+  ]
+}", "options": {"raw": {"language": "json"}}},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/admin/requests/:requestId/parts", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "admin", "requests", ":requestId", "parts"], "variable": [{"key": "requestId", "value": "1"}]}
+          }
+        },
+        {
+          "name": "PUT /api/v1/tears/admin/requests/{requestId}/parts/{partId} – تعديل قطعة من الإدارة",
+          "request": {
+            "method": "PUT",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}, {"key": "Content-Type", "value": "application/json"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "body": {"mode": "raw", "raw": "{}", "options": {"raw": {"language": "json"}}},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/admin/requests/:requestId/parts/:partId", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "admin", "requests", ":requestId", "parts", ":partId"], "variable": [{"key": "requestId", "value": "1"}, {"key": "partId", "value": "1"}]}
+          }
+        },
+        {
+          "name": "DELETE /api/v1/tears/admin/requests/{requestId}/parts/{partId} – حذف قطعة من الإدارة",
+          "request": {
+            "method": "DELETE",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/admin/requests/:requestId/parts/:partId", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "admin", "requests", ":requestId", "parts", ":partId"], "variable": [{"key": "requestId", "value": "1"}, {"key": "partId", "value": "1"}]}
+          }
+        },
+        {
+          "name": "GET /api/v1/tears/admin/requests/{requestId}/details – تفاصيل الطلب (نفس شكل تفاصيل الموظف)",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/admin/requests/:requestId/details", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "admin", "requests", ":requestId", "details"], "variable": [{"key": "requestId", "value": "1"}]}
+          }
+        },
+        {
+          "name": "GET /api/v1/tears/admin/requests/{requestId}/reports – بطاقات تقارير الطلب",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/admin/requests/:requestId/reports", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "admin", "requests", ":requestId", "reports"], "variable": [{"key": "requestId", "value": "1"}]}
+          }
+        },
+        {
+          "name": "GET /api/v1/tears/admin/requests/{requestId}/reports/{reportId}/preview – معاينة إصدار تقرير",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/admin/requests/:requestId/reports/:reportId/preview", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "admin", "requests", ":requestId", "reports", ":reportId", "preview"], "variable": [{"key": "requestId", "value": "1"}, {"key": "reportId", "value": "1"}]}
+          }
+        },
+        {
+          "name": "GET /api/v1/tears/admin/requests/{requestId}/reports/{reportId}/download – تنزيل إصدار تقرير PDF",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/admin/requests/:requestId/reports/:reportId/download", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "admin", "requests", ":requestId", "reports", ":reportId", "download"], "variable": [{"key": "requestId", "value": "1"}, {"key": "reportId", "value": "1"}]}
+          }
+        }
+      ]
+    },
+    {
+      "name": "تذاكر الإدارة Admin Tickets",
+      "item": [
+        {
+          "name": "GET /api/v1/tears/admin/tickets – قائمة التذاكر (فلترة بالحالة)",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/admin/tickets", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "admin", "tickets"], "query": [{"key": "status", "value": "", "disabled": true}]}
+          }
+        },
+        {
+          "name": "GET /api/v1/tears/admin/tickets/{ticketId} – تفاصيل تذكرة",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/admin/tickets/:ticketId", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "admin", "tickets", ":ticketId"], "variable": [{"key": "ticketId", "value": "1"}]}
+          }
+        },
+        {
+          "name": "PUT /api/v1/tears/admin/tickets/{ticketId}/status – تغيير حالة تذكرة",
+          "request": {
+            "method": "PUT",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}, {"key": "Content-Type", "value": "application/json"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "body": {"mode": "raw", "raw": "{
+  \"status\": \"ACTIVE\",
+  \"accepted\": false,
+  \"decisionNote\": \"string\"
+}", "options": {"raw": {"language": "json"}}},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/admin/tickets/:ticketId/status", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "admin", "tickets", ":ticketId", "status"], "variable": [{"key": "ticketId", "value": "1"}]}
+          }
+        }
+      ]
+    },
+    {
+      "name": "إعدادات بوابات الدفع Payment Settings",
+      "item": [
+        {
+          "name": "POST /admin/payment-settings/save – حفظ مفاتيح بوابة دفع (apiKey/secretKey)",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}, {"key": "Content-Type", "value": "application/json"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "body": {"mode": "raw", "raw": "{
+  \"id\": 0,
+  \"provider\": \"string\",
+  \"apiKey\": \"string\",
+  \"secretKey\": \"string\",
+  \"enabled\": false
+}", "options": {"raw": {"language": "json"}}},
+            "url": {"raw": "{{baseUrl}}/admin/payment-settings/save", "host": ["{{baseUrl}}"], "path": ["admin", "payment-settings", "save"]}
+          }
+        },
+        {
+          "name": "GET /admin/payment-settings/{provider} – قراءة إعداد بوابة دفع (يعيد secretKey كما هو)",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "url": {"raw": "{{baseUrl}}/admin/payment-settings/:provider", "host": ["{{baseUrl}}"], "path": ["admin", "payment-settings", ":provider"], "variable": [{"key": "provider", "value": "1"}]}
+          }
+        }
+      ]
+    },
+    {
+      "name": "المحتوى Content",
+      "item": [
+        {
+          "name": "GET /api/v1/tears/content/terms – الشروط والأحكام (عربي)",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "noauth"},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/content/terms", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "content", "terms"]}
+          }
+        },
+        {
+          "name": "GET /api/v1/tears/content/terms-en – الشروط والأحكام (إنجليزي)",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "noauth"},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/content/terms-en", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "content", "terms-en"]}
+          }
+        },
+        {
+          "name": "GET /api/v1/tears/content/privacy – سياسة الخصوصية للعميل (عربي)",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "noauth"},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/content/privacy", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "content", "privacy"]}
+          }
+        },
+        {
+          "name": "GET /api/v1/tears/content/privacy-en – سياسة الخصوصية للعميل (إنجليزي)",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "noauth"},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/content/privacy-en", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "content", "privacy-en"]}
+          }
+        },
+        {
+          "name": "GET /api/v1/tears/content/privacy_policy_em – سياسة خصوصية الموظفين (عربي)",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "noauth"},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/content/privacy_policy_em", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "content", "privacy_policy_em"]}
+          }
+        },
+        {
+          "name": "GET /api/v1/tears/content/privacy_policy_em_en – سياسة خصوصية الموظفين (إنجليزي)",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "noauth"},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/content/privacy_policy_em_en", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "content", "privacy_policy_em_en"]}
+          }
+        },
+        {
+          "name": "GET /api/v1/tears/content/faqs – الأسئلة الشائعة (عربي)",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "noauth"},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/content/faqs", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "content", "faqs"]}
+          }
+        },
+        {
+          "name": "GET /api/v1/tears/content/faqs-en – الأسئلة الشائعة (إنجليزي)",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "noauth"},
+            "url": {"raw": "{{baseUrl}}/api/v1/tears/content/faqs-en", "host": ["{{baseUrl}}"], "path": ["api", "v1", "tears", "content", "faqs-en"]}
+          }
+        }
+      ]
+    },
+    {
+      "name": "الاستمارة Istimara",
+      "item": [
+        {
+          "name": "POST /api/vehicles/extract-istimara – استخراج بيانات الاستمارة من صورة (multipart: file)",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Accept-Language", "value": "{{lang}}"}],
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+            "body": {"mode": "formdata", "formdata": [{"key": "file", "type": "file", "src": []}]},
+            "url": {"raw": "{{baseUrl}}/api/vehicles/extract-istimara", "host": ["{{baseUrl}}"], "path": ["api", "vehicles", "extract-istimara"]}
+          }
+        }
+      ]
+    }
+  ]
+}

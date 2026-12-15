@@ -195,6 +195,7 @@ public class WarrantyService {
         notifyEmployees(
                 EmployeeRole.SUPPORT,
                 notify,
+                "There is a new warranty request #" + ticket.getTicketNumber(),
                 warranty.getId()
         );
 
@@ -212,13 +213,16 @@ public class WarrantyService {
                     "طلب ضمان جديد",
 
                     notify,
+                    "New warranty request",
+                    "There is a new warranty request #" + ticket.getTicketNumber(),
 
                     NotificationActionType.OPEN_ENTITY,
                     NotificationEntityType.WARRANTY,
 
                     warranty.getId().toString(),
 
-                    NotificationSection.WARRANTY
+                    NotificationSection.WARRANTY,
+                    "ADMIN_NEW_WARRANTY:" + warranty.getId()
             );
         }
 
@@ -231,11 +235,14 @@ public class WarrantyService {
                 "تم استلام طلب الضمان",
 
                 "تم استلام طلب الضمان بنجاح، وسيتم التواصل معك عبر المحادثة.",
+                "Warranty request received",
+                "Your warranty request was received successfully. We will contact you through the chat.",
 
                 NotificationActionType.OPEN_ENTITY,
                 NotificationEntityType.WARRANTY,
                 warranty.getId().toString(),
-                NotificationSection.WARRANTY
+                NotificationSection.WARRANTY,
+                "WARRANTY_CREATED:" + warranty.getId()
         );
         notificationService.notifyActiveAdminsAboutNewWarranty(warranty);
 
@@ -860,11 +867,14 @@ public class WarrantyService {
                 "تمت الموافقة على طلب الضمان للطلب #"
                         + request.getOrderNumber()
                         + " وتم إسناد الطلب لك لإكمال إجراء الضمان.",
+                "Warranty request assigned",
+                "The warranty request for request #" + request.getOrderNumber() + " was approved and assigned to you to complete the warranty procedure.",
 
                 NotificationActionType.OPEN_ENTITY,
                 NotificationEntityType.WARRANTY,
                 warranty.getId().toString(),
-                NotificationSection.WARRANTY
+                NotificationSection.WARRANTY,
+                "WARRANTY_ASSIGNED:" + warranty.getId()
         );
 
         // ============================
@@ -881,11 +891,14 @@ public class WarrantyService {
 
                 "تمت الموافقة على طلب الضمان للطلب #"
                         + request.getOrderNumber(),
+                "Warranty approved",
+                "The warranty request for request #" + request.getOrderNumber() + " has been approved.",
 
                 NotificationActionType.OPEN_ENTITY,
                 NotificationEntityType.WARRANTY,
                 warranty.getId().toString(),
-                NotificationSection.WARRANTY
+                NotificationSection.WARRANTY,
+                "WARRANTY_APPROVED:" + warranty.getId()
         );
     }
 
@@ -1025,11 +1038,14 @@ public class WarrantyService {
                         + warranty.getRequest().getOrderNumber()
                         + "\nالسبب: "
                         + reason,
+                "Warranty request rejected",
+                "The warranty request for request #" + warranty.getRequest().getOrderNumber() + " was rejected.\nReason: " + reason,
 
                 NotificationActionType.OPEN_ENTITY,
                 NotificationEntityType.WARRANTY,
                 warranty.getId().toString(),
-                NotificationSection.WARRANTY
+                NotificationSection.WARRANTY,
+                "WARRANTY_REJECTED:" + warranty.getId()
         );
 
     }
@@ -1037,6 +1053,7 @@ public class WarrantyService {
     private void notifyEmployees(
             EmployeeRole role,
             String message,
+            String messageEn,
             Integer warrantyId
     ) {
 
@@ -1054,13 +1071,16 @@ public class WarrantyService {
                     "طلب ضمان جديد",
 
                     message,
+                    "New warranty request",
+                    messageEn,
 
                     NotificationActionType.OPEN_ENTITY,
                     NotificationEntityType.WARRANTY,
 
                     warrantyId.toString(),
 
-                    NotificationSection.WARRANTY
+                    NotificationSection.WARRANTY,
+                    "WARRANTY_NEW:" + warrantyId
             );
         }
     }

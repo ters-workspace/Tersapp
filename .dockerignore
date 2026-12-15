@@ -1,0 +1,15 @@
+# Keep the build context small and free of local data/secrets.
+.git
+.idea
+.vscode
+target
+uploads
+uploadsforms
+private-uploads
+local-config
+database
+docs
+ocr-service
+*.iml
+.env
+.env.*

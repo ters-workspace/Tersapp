@@ -90,10 +90,18 @@ public class ChatController {
     @GetMapping("/{roomId}/messages")
     public ApiResponse getMessages(
             @PathVariable Integer roomId,
+            @RequestParam(required = false) Integer page,
+            @RequestParam(required = false, defaultValue = "30") Integer size,
             HttpServletRequest request
     ) {
 
         User user = authService.getAuthenticatedUser(request);
+
+        // مع page: صفحة من السجل (الأحدث أولًا) مع hasMore؛ بدونها: القائمة كاملة كما كانت
+        if (page != null) {
+            return new ApiResponse(true, "تم جلب الرسائل",
+                    chatService.getMessagesPage(roomId, user, page, size));
+        }
 
         return new ApiResponse(
                 true,

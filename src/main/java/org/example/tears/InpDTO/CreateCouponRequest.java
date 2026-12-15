@@ -43,4 +43,18 @@ public class CreateCouponRequest {
     private List<Integer> eligibleCustomerIds;
 
     private ServiceOption serviceOption;
+
+    // ===== KAN-133..136: نوع الكوبون وقواعده (اختيارية؛ الافتراضي GENERAL و BOTH كما كان) =====
+    private org.example.tears.Enums.CouponType couponType;
+
+    // SERVICE = الخدمة الأولية، REPORT = بنود التقرير، BOTH = الاثنين
+    private org.example.tears.Enums.CouponStage applicableStage;
+
+    // صاحب كوبون التسويق / الأصدقاء والعائلة
+    private Integer ownerCustomerId;
+
+    // عمولة صاحب الكوبون لكل استخدام ناجح: FIXED (ريال) أو PERCENTAGE (% من المدفوع)
+    private org.example.tears.Enums.CouponRewardType rewardType;
+
+    private Double rewardValue;
 }

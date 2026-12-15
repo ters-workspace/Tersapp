@@ -25,4 +25,13 @@ public class CustomerCouponDto {
     private LocalDate expiryDate;
 
     private ServiceOption serviceOption;
+
+    // نوع الكوبون والمرحلة التي يطبق عليها: SERVICE (الخدمة الأولية) أو REPORT (التقرير) أو BOTH
+    private org.example.tears.Enums.CouponType couponType;
+
+    private org.example.tears.Enums.CouponStage applicableStage;
+
+    private Integer minimumOrderPrice;
+
+    private boolean oneTimePerUser;
 }

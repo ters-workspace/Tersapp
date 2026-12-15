@@ -31,6 +31,9 @@ public interface CarServiceRequestRepository extends JpaRepository<CarServiceReq
 
     boolean existsByCustomer_Id(Integer customerId);
 
+    // ملكية الطلب لمستخدم (لاشتراكات WebSocket)
+    boolean existsByIdAndCustomer_User_Id(Integer id, Integer userId);
+
     long countByAssignedPricingEmployee_IdAndPricingStatus(
             Integer employeeId,
             PricingStatus pricingStatus
@@ -322,4 +325,9 @@ WHERE
     List<LocalDateTime> findAllCreatedAt();
 
 
+
+    // طلب سبق تأكيده بكوبون يغطي الدفعة الأولية (منع تكرار التأكيد عند إعادة الإرسال) — استعلام مشتق دون تغيير الجداول
+    Optional<CarServiceRequest> findFirstByCustomer_IdAndCar_IdAndAppointmentDateAndAppointmentTimeAndInitialTransactionIdStartingWithOrderByIdDesc(
+            Integer customerId, Integer carId, java.time.LocalDate appointmentDate, LocalTime appointmentTime,
+            String initialTransactionIdPrefix);
 }

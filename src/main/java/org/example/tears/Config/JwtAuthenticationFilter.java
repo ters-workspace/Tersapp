@@ -5,6 +5,7 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
+import org.example.tears.Enums.UserStatus;
 import org.example.tears.Model.JwtUtil;
 import org.example.tears.Model.User;
 import org.example.tears.Repository.UserRepository;
@@ -23,6 +24,8 @@ import java.util.List;
 @Component
 @RequiredArgsConstructor
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
+
+    public static final String ACCOUNT_DISABLED = "ACCOUNT_DISABLED";
 
     private final JwtUtil jwtUtil;
     private final UserRepository userRepository;
@@ -57,6 +60,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 SecurityContextHolder.clearContext();
 
                 sendAuthError(
+                        request,
                         response,
                         "ACCESS_TOKEN_INVALID"
                 );
@@ -81,6 +85,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 SecurityContextHolder.clearContext();
 
                 sendAuthError(
+                        request,
                         response,
                         "ACCESS_TOKEN_INVALID"
                 );
@@ -101,6 +106,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 SecurityContextHolder.clearContext();
 
                 sendAuthError(
+                        request,
                         response,
                         "USER_NOT_FOUND"
                 );
@@ -109,8 +115,29 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             }
 
             // =========================
+            // DISABLED ACCOUNT
+            // =========================
+            // التعطيل يسري فورًا ولو كان التوكن ما زال صالحًا
+
+            if (user.getStatus() == UserStatus.INACTIVE) {
+
+                SecurityContextHolder.clearContext();
+
+                sendAuthError(
+                        request,
+                        response,
+                        ACCOUNT_DISABLED
+                );
+
+                return;
+            }
+
+            // =========================
             // AUTHENTICATION
             // =========================
+            // الدور الحالي من قاعدة البيانات (لا من التوكن): تغيير الدور يسري فورًا
+
+            String effectiveRole = effectiveRole(user, role);
 
             UsernamePasswordAuthenticationToken auth =
                     new UsernamePasswordAuthenticationToken(
@@ -118,7 +145,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                             null,
                             List.of(
                                     new SimpleGrantedAuthority(
-                                            "ROLE_" + role
+                                            "ROLE_" + effectiveRole
                                     )
                             )
                     );
@@ -126,13 +153,6 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             SecurityContextHolder
                     .getContext()
                     .setAuthentication(auth);
-
-            System.out.println(
-                    "JWT AUTHENTICATED: "
-                            + phone
-                            + " | ROLE: "
-                            + role
-            );
 
             filterChain.doFilter(request, response);
 
@@ -147,7 +167,8 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             SecurityContextHolder.clearContext();
 
             sendAuthError(
-                    response,
+                        request,
+                        response,
                     "ACCESS_TOKEN_EXPIRED"
             );
         }
@@ -161,34 +182,33 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             SecurityContextHolder.clearContext();
 
             sendAuthError(
-                    response,
+                        request,
+                        response,
                     "ACCESS_TOKEN_INVALID"
             );
         }
     }
 
     private void sendAuthError(
+            HttpServletRequest request,
             HttpServletResponse response,
             String error
     ) throws IOException {
-
-        response.setStatus(
-                HttpServletResponse.SC_UNAUTHORIZED
-        );
-
-        response.setContentType(
-                MediaType.APPLICATION_JSON_VALUE
-        );
-
-        response.getWriter().write(
-                """
-                {
-                  "success": false,
-                  "error": "%s"
-                }
-                """.formatted(error)
-        );
+        // نفس الحقل "error" السابق + الرسالة الموحدة بلغة الطلب
+        org.example.tears.Api.ApiErrorWriter.write(
+                request, response, HttpServletResponse.SC_UNAUTHORIZED, error);
     }
+
+    /** الدور الفعلي: دور المستخدم المحفوظ، وعند غيابه دور التوكن (سلوك سابق). */
+    static String effectiveRole(User user, String tokenRole) {
+        return user.getRole() != null ? user.getRole().name() : tokenRole;
+    }
+
+    /** مسارات تحت /auth/ تتطلب توكنًا، فيمر بها الفلتر (بقية /auth/ عامة كما كانت). */
+    static final List<String> AUTHENTICATED_AUTH_PATHS = List.of(
+            "/api/v1/tears/auth/dev/delete/",
+            "/api/v1/tears/auth/change-password"
+    );
 
     @Override
     protected boolean shouldNotFilter(
@@ -197,7 +217,10 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
         String path = request.getServletPath();
 
-        return path.startsWith("/api/v1/tears/auth/")
-                || path.startsWith("/chat");
+        if (path.startsWith("/api/v1/tears/auth/")) {
+            return AUTHENTICATED_AUTH_PATHS.stream().noneMatch(path::startsWith);
+        }
+
+        return path.startsWith("/chat");
     }
 }

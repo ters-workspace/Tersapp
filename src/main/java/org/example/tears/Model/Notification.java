@@ -14,6 +14,14 @@ import java.time.LocalDateTime;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
+@Table(
+        name = "notification",
+        uniqueConstraints = @UniqueConstraint(
+                name = "uk_notification_user_dedup",
+                columnNames = {"user_id", "dedup_key"}
+        ),
+        indexes = @Index(name = "idx_notification_user_read", columnList = "user_id, is_read")
+)
 public class Notification {
 
     @Id
@@ -56,4 +64,18 @@ public class Notification {
 
     @Enumerated(EnumType.STRING)
     private NotificationSection section;
+
+    // النسخة الإنجليزية (title/body تبقى بالعربية كما كانت)
+    private String titleEn;
+
+    @Column(columnDefinition = "TEXT")
+    private String bodyEn;
+
+    // مفتاح منع التكرار: نفس الحدث لنفس المستخدم لا يُحفظ مرتين (فريد مع user_id)
+    @Column(name = "dedup_key", length = 191)
+    private String dedupKey;
+
+    // قالب Figma المستخدم إن وُجد
+    @Column(length = 64)
+    private String templateKey;
 }

@@ -23,4 +23,9 @@ public class PartsDetailsDto {
 
     private Boolean priced = false;
 
+    // «ملخص التقرير»: الخصم (كوبون الطلب) والضريبة 15% والمجموع شامل الضريبة، بنفس حساب التقرير
+    private Double discountAmount;
+    private Double vatAmount;
+    private Double totalWithVat;
+
 }

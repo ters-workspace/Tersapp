@@ -26,9 +26,16 @@ public class TicketResponseDto {
 
     private TicketStatus status;
 
+    // قرار الإدارة على تذكرة الرجوع: ACCEPTED | REJECTED | null (من وصف التذكرة، دون عمود جديد)
+    private String adminDecision;
+
     private String plateArabic;
     private String plateEnglish;
 
     private LocalDateTime createdAt;
+
+    // ارتباط اختياري بالتقرير/القطعة
+    private Integer reportId;
+    private Integer partId;
 
 }

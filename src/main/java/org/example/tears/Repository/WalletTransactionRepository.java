@@ -9,4 +9,7 @@ import java.util.List;
 @Repository
 public interface WalletTransactionRepository extends JpaRepository<WalletTransaction, Integer> {
         List<WalletTransaction> findByWalletIdOrderByCreatedAtDesc(Integer walletId);
+
+        /** حركة بنفس المرجع ونفس النوع موجودة؟ (منع الخصم أو الإيداع المكرر) */
+        boolean existsByReferenceNumberAndType(String referenceNumber, org.example.tears.Enums.TransactionType type);
 }

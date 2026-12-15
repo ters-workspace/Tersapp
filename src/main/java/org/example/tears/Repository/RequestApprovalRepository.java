@@ -10,16 +10,14 @@ import java.util.Optional;
 
 @Repository
 public interface RequestApprovalRepository extends JpaRepository<RequestApproval, Integer> {
-    Optional<RequestApproval> findByRequest_Id(Integer requestId);
+    Optional<RequestApproval> findByReport_Id(Integer reportId);
 
-    List<RequestApproval> findByRequest_CustomerAndApproved(
-            Customer customer,
-            Boolean approved
-    );
-
-    List<RequestApproval> findByRequest_CustomerAndApprovedIsNull(
-            Customer customer
-    );
+    List<RequestApproval> findByReport_IdIn(List<Integer> reportIds);
 
     List<RequestApproval> findByRequest_Customer(Customer customer);
+
+    List<RequestApproval> findByRequest_CustomerAndApproved(Customer customer, Boolean approved);
+
+    List<RequestApproval> findByRequest_CustomerAndApprovedIsNull(Customer customer);
+
 }

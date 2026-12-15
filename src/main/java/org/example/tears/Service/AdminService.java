@@ -17,6 +17,8 @@ import org.example.tears.Model.User;
 import org.example.tears.OutDTO.EmployeeLoginInfo;
 import org.example.tears.Repository.CarServiceRequestRepository;
 import org.example.tears.Repository.EmployeeRepository;
+import org.example.tears.Repository.RefreshTokenRepository;
+import org.springframework.transaction.annotation.Transactional;
 import org.example.tears.Repository.UserRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -38,6 +40,7 @@ public class AdminService {
     private final RequestMapper requestMapper;
     private final UserRepository userRepo;
     private final CarServiceRequestRepository requestRepo;
+    private final RefreshTokenRepository refreshTokenRepository;
 
 
     // ================= Employee (Admin registers only) =================
@@ -180,14 +183,36 @@ public class AdminService {
 
         return result;
     }
-    public ApiResponse deactivateEmployee(Integer id) {
+    @Transactional
+    public ApiResponse deactivateEmployee(Integer id, User actor) {
         Employee employee = employeeRepository.findById(id)
                 .orElseThrow(() -> new ApiException("Employee not found"));
 
-        employee.getUser().setStatus(UserStatus.INACTIVE);
+        User user = employee.getUser();
+        if (actor != null && user != null && actor.getId() != null
+                && actor.getId().equals(user.getId())) {
+            throw new ApiException("لا يمكنك تعطيل حسابك");
+        }
+
+        user.setStatus(UserStatus.INACTIVE);
         employeeRepository.save(employee);
 
+        // يسري التعطيل فورًا: لا تجديد بتوكنات سابقة (والـ Access يُرفض في فلتر JWT)
+        refreshTokenRepository.revokeAllActiveForUser(user.getId());
+
         return new ApiResponse(true,"Employee deactivated");
+    }
+
+    /** إعادة تفعيل موظف معطّل (لم يعد الدخول يعيد تفعيل الحساب تلقائيًا). */
+    @Transactional
+    public ApiResponse activateEmployee(Integer id) {
+        Employee employee = employeeRepository.findById(id)
+                .orElseThrow(() -> new ApiException("Employee not found"));
+
+        employee.getUser().setStatus(UserStatus.ACTIVE);
+        employeeRepository.save(employee);
+
+        return new ApiResponse(true, "تم تفعيل الموظف");
     }
 
 

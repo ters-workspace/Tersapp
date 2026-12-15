@@ -73,13 +73,16 @@ public class TicketController {
 
     @GetMapping("/details/{ticketId}")
     public ApiResponse getTicketDetails(
-            @PathVariable Integer ticketId
+            @PathVariable Integer ticketId,
+            HttpServletRequest request
     ){
+
+        User user = authService.getAuthenticatedUser(request);
 
         return new ApiResponse(
                 true,
                 "تم جلب التذكرة",
-                ticketService.getTicketDetails(ticketId)
+                ticketService.getTicketDetails(ticketId, user)
         );
 
     }
@@ -104,14 +107,17 @@ public class TicketController {
     }
 
     @GetMapping("/search")
-    public ApiResponse search(
-            @RequestParam String orderNumber
+    public ApiResponse searchByOrderNumber(
+            @RequestParam String orderNumber,
+            HttpServletRequest request
     ){
+
+        User user = authService.getAuthenticatedUser(request);
 
         return new ApiResponse(
                 true,
                 "تم جلب النتائج",
-                ticketService.searchByOrderNumber(orderNumber)
+                ticketService.searchByOrderNumber(orderNumber, user)
         );
 
     }

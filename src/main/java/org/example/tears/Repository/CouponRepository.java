@@ -39,6 +39,15 @@ public interface CouponRepository extends JpaRepository<Coupon, Integer> {
             @Param("search") String search
     );
 
+    // KAN-109: التفعيل المجدول فقط (الكوبون المعطّل يدويًا لا يُعاد تفعيله)
+    List<Coupon> findAllByAutoActivationPendingTrueAndActivationDateLessThanEqual(LocalDateTime now);
+
+    // كوبونات يملكها عميل (تسويق / أصدقاء وعائلة)
+    List<Coupon> findByOwnerIdOrderByIdDesc(Integer ownerId);
+
+    // كوبونات نشطة تنتهي في يوم محدد (تنبيه قرب الانتهاء)
+    List<Coupon> findAllByActiveTrueAndExpiryDate(LocalDate expiryDate);
+
     List<Coupon> findAllByActiveFalseAndActivationDateLessThanEqual(
             LocalDateTime now
     );

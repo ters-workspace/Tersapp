@@ -3,6 +3,7 @@ package org.example.tears.Config;
 import io.jsonwebtoken.ExpiredJwtException;
 import io.jsonwebtoken.JwtException;
 import lombok.RequiredArgsConstructor;
+import org.example.tears.Enums.UserStatus;
 import org.example.tears.Model.JwtUtil;
 import org.example.tears.Model.User;
 import org.example.tears.Repository.UserRepository;
@@ -24,6 +25,25 @@ public class JwtChannelInterceptor implements ChannelInterceptor {
     private final JwtUtil jwtUtil;
     private final UserRepository userRepository;
     private final WebSocketSessionRegistry sessionRegistry;
+    private final WebSocketSubscriptionGuard subscriptionGuard;
+
+    private User sessionUser(StompHeaderAccessor accessor) {
+        if (accessor.getUser() instanceof UsernamePasswordAuthenticationToken token
+                && token.getPrincipal() instanceof User user) {
+            return user;
+        }
+        return accessor.getSessionId() == null ? null : sessionRegistry.getUser(accessor.getSessionId());
+    }
+
+    /** حالة الحساب الحالية من قاعدة البيانات (مستخدم الجلسة محفوظ وقت الاتصال وقد يكون قديمًا). */
+    private boolean isDisabledNow(User user) {
+        if (user == null || user.getId() == null) {
+            return false;
+        }
+        return userRepository.findById(user.getId())
+                .map(current -> current.getStatus() == UserStatus.INACTIVE)
+                .orElse(false);
+    }
 
     @Override
     public Message<?> preSend(
@@ -33,6 +53,27 @@ public class JwtChannelInterceptor implements ChannelInterceptor {
 
         StompHeaderAccessor accessor =
                 StompHeaderAccessor.wrap(message);
+
+        // الاشتراك: لا يستمع مستخدم إلا لقنواته المسموحة (إشعاراته وطلباته)؛ غير المسموح يُتجاهل بصمت
+        if (StompCommand.SUBSCRIBE.equals(accessor.getCommand())) {
+            User subscriber = sessionUser(accessor);
+            String destination = accessor.getDestination();
+            if (isDisabledNow(subscriber)) {
+                return null;
+            }
+            if (!subscriptionGuard.canSubscribe(subscriber, destination)) {
+                return null;
+            }
+            return message;
+        }
+
+        // الإرسال (الدردشة): الحساب الذي عُطّل بعد الاتصال لا يرسل
+        if (StompCommand.SEND.equals(accessor.getCommand())) {
+            if (isDisabledNow(sessionUser(accessor))) {
+                return null;
+            }
+            return message;
+        }
 
         if (!StompCommand.CONNECT.equals(
                 accessor.getCommand()
@@ -90,13 +131,19 @@ public class JwtChannelInterceptor implements ChannelInterceptor {
                                     )
                             );
 
+            if (user.getStatus() == UserStatus.INACTIVE) {
+                throw new IllegalArgumentException(
+                        JwtAuthenticationFilter.ACCOUNT_DISABLED
+                );
+            }
+
             UsernamePasswordAuthenticationToken authentication =
                     new UsernamePasswordAuthenticationToken(
                             user,
                             null,
                             List.of(
                                     new SimpleGrantedAuthority(
-                                            "ROLE_" + role
+                                            "ROLE_" + JwtAuthenticationFilter.effectiveRole(user, role)
                                     )
                             )
                     );
@@ -108,14 +155,6 @@ public class JwtChannelInterceptor implements ChannelInterceptor {
                 sessionRegistry.register(sessionId, user);
             }
 
-            System.out.println(
-                    "WEBSOCKET CONNECT: "
-                            + phone
-                            + " | ROLE: "
-                            + role
-                            + " | SESSION: "
-                            + sessionId
-            );
 
             return message;
 

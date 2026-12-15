@@ -31,3 +31,39 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### Invoice files (private, never committed) ###
+private-uploads/
+
+### Local secrets and runtime files (never committed) ###
+local-config/*
+!local-config/secrets.properties.example
+uploads/
+uploadsforms/
+.env
+.env.*
+/src/main/resources/application-local.properties
+# Local accidental config file
+/rcmainresourcesapplication-local.properties
+
+# Local database outputs and production data
+/database/04b_output.txt
+/database/04d2_legacy_mapping_backup.sql
+/database/04d3_legacy_mapping_data.sql
+
+# Diagnostics / rollback tied to request IDs of the local database (not for Railway or the public repo)
+/database/04b_legacy_paid_diagnostics_readonly.sql
+/database/04c_legacy_paid_parts_readonly.sql
+/database/04d_legacy_paid_parts_mapping_rollback.sql
+# Superseded by 08_precheck_payment_methods_integrity.sql / 08_payment_methods_integrity_rollback.sql
+/database/08_precheck_payment_methods_readonly.sql
+/database/08_payment_methods_rollback.sql
+
+# Stray local files (kept on disk, not part of the project)
+/A.java
+/src/main/resources/content/s
+/python/*.jpeg
+/python/*.jpg
+/python/*.png
+
+/database/04d1_legacy_mapping_schema.sql

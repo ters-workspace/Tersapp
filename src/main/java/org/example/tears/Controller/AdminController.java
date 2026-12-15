@@ -13,6 +13,8 @@ import org.example.tears.DTO.StatisticsDto;
 import org.example.tears.OutDTO.EmployeeLoginInfo;
 import org.example.tears.Service.*;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.example.tears.Model.User;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -168,8 +170,16 @@ public class AdminController {
     }
 
     @PutMapping("/admin/employees/{id}/deactivate")
-        public ApiResponse deactivate(@PathVariable Integer id) {
-            return adminService.deactivateEmployee(id);
+        public ApiResponse deactivate(
+                @PathVariable Integer id,
+                @AuthenticationPrincipal User actor
+        ) {
+            return adminService.deactivateEmployee(id, actor);
+        }
+
+    @PutMapping("/admin/employees/{id}/activate")
+        public ApiResponse activate(@PathVariable Integer id) {
+            return adminService.activateEmployee(id);
         }
 
 

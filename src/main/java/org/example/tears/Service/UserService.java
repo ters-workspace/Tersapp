@@ -33,6 +33,7 @@ public class UserService {
     private final CustomerRepository customerRepository;
     private final CarRepository carRepository;
     private final AuthService authService;
+    private final NotificationService notificationService;
 
     // ================= Get Customer Service Employee Profile =================
     public ApiResponse getEmProfile(
@@ -355,6 +356,10 @@ public class UserService {
         userRepository.save(user);
         customerRepository.save(customer);
 
+        // «تم يا {firstName}!» تأكيد حفظ تعديلات الحساب
+        notificationService.sendTemplate(user, org.example.tears.Enums.NotificationTemplate.ACCOUNT_UPDATED,
+                null, null, null, null);
+
         return new ApiResponse(true, "✅ Profile updated successfully");
     }
 
@@ -419,10 +424,25 @@ public class UserService {
         return new ApiResponse(true, "Phone updated successfully");
     }
     @Transactional
-    public void deleteUser(Integer userId) {
+    public void deleteUser(Integer userId, User actor) {
+
+        // المستخدم يحذف حسابه هو فقط؛ والأدمن يحذف أي حساب ليس أدمن
+        if (actor == null || actor.getId() == null) {
+            throw new ApiException("ليس لديك صلاحية لتنفيذ هذه العملية", 403);
+        }
+
+        boolean self = actor.getId().equals(userId);
+        boolean admin = actor.getRole() == UserRole.ADMIN;
+        if (!self && !admin) {
+            throw new ApiException("ليس لديك صلاحية لتنفيذ هذه العملية", 403);
+        }
 
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new ApiException("❌ User not found"));
+
+        if (!self && user.getRole() == UserRole.ADMIN) {
+            throw new ApiException("ليس لديك صلاحية لتنفيذ هذه العملية", 403);
+        }
 
         Customer customer = user.getCustomer();
 
@@ -450,7 +470,15 @@ public class UserService {
             return new ApiResponse(true, "Notifications updated successfully", enabled);
         }
 
-    public ApiResponse makeOneAdmin(Integer userId) {
+    public ApiResponse makeOneAdmin(Integer userId, User actor) {
+
+        // الترقية للأدمن فقط، ولا يرقّي أحد نفسه
+        if (actor == null || actor.getRole() != UserRole.ADMIN) {
+            throw new ApiException("ليس لديك صلاحية لتنفيذ هذه العملية", 403);
+        }
+        if (actor.getId() != null && actor.getId().equals(userId)) {
+            throw new ApiException("ليس لديك صلاحية لتنفيذ هذه العملية", 403);
+        }
 
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new ApiException("User not found"));

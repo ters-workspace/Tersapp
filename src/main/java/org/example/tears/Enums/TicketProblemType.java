@@ -16,5 +16,11 @@ public enum TicketProblemType {
 
     BODY_DAMAGE,             // أضرار هيكلية أو خارجية
 
-    OTHER                    // غير ذلك
+    OTHER,                   // أخرى
+
+    // تصنيفات تذاكر موظف الصيانة المعتمدة (أُضيفت دون حذف القيم السابقة)
+    CUSTOMER_REAPPROVAL,     // إعادة طلب موافقة العميل
+    CUSTOMER_UNREACHABLE,    // تعذر التواصل مع العميل
+    STAGE_ROLLBACK,          // طلب الرجوع إلى مرحلة سابقة
+    PARTS_REPRICING          // إعادة تسعير القطع
 }

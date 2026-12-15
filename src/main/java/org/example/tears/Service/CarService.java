@@ -22,6 +22,7 @@ public class CarService {
     private final CarBrandRepository carBrandRepository;
     private final CarModelRepository carModelRepository;
     private final SocketService socketService;
+    private final NotificationService notificationService;
 
 
     private final CarValidator carValidator;
@@ -50,6 +51,8 @@ public class CarService {
         Car car = carMapper.buildManualCar(dto, image, user, brand, model);
 
         carRepository.save(car);
+        notificationService.sendTemplate(user, org.example.tears.Enums.NotificationTemplate.CAR_ADDED, null,
+                null, null, "CAR_ADDED:" + car.getId());
         socketService.send(
                 "/topic/cars/" + user.getId(),
                 carMapper.toResponse(car, user.getFullName())
@@ -112,6 +115,8 @@ public class CarService {
 
         // 8. Save
         carRepository.save(car);
+        notificationService.sendTemplate(user, org.example.tears.Enums.NotificationTemplate.CAR_ADDED, null,
+                null, null, "CAR_ADDED:" + car.getId());
 
         // 9. Build response
         Map<String, Object> response =

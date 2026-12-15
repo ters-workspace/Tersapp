@@ -61,4 +61,8 @@ public class RequestResponseDto {
         private String nextPaymentMethod;
 
         private String nextPaymentStatus;
+
+        // ملخص آخر عملية دفع في هذه الاستجابة (اختياري)
+        @com.fasterxml.jackson.annotation.JsonInclude(com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL)
+        private org.example.tears.DTO.PaymentSummaryDto payment;
 }

@@ -7,11 +7,17 @@ import jakarta.annotation.PostConstruct;
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
 import java.util.Base64;
+import org.springframework.core.env.Environment;
+import org.springframework.core.env.Profiles;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Configuration;
 import java.io.IOException;
 
 @Configuration
 public class FirebaseConfig {
+
+    @Autowired
+    private Environment environment;
 
     @PostConstruct
     public void initialize() throws IOException {
@@ -22,9 +28,13 @@ public class FirebaseConfig {
 
         String firebaseCredentials =
                 System.getenv("FIREBASE_CREDENTIALS_BASE64");
-
         if (firebaseCredentials == null ||
                 firebaseCredentials.isBlank()) {
+
+            if (environment.acceptsProfiles(Profiles.of("local", "test"))) {
+                System.out.println("Firebase skipped: no credentials in local/test profile.");
+                return;
+            }
 
             throw new IllegalStateException(
                     "FIREBASE_CREDENTIALS_BASE64 is not configured"

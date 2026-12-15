@@ -30,4 +30,9 @@ public class PricingRequestCardDto {
 
     private LocalDateTime createdAt;
 
+    // رفض العميل تقرير التسعير (Tag «تم رفض التقرير»)
+    private boolean reportRejected;
+
+    private java.util.List<String> tags = new java.util.ArrayList<>();
+
 }

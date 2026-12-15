@@ -23,6 +23,7 @@ public class RequestReport {
 
     private String reportNumber;
 
+    // منشئ التقرير: موظف الصيانة (التقارير القديمة قد تحمل موظف التسعير)
     @ManyToOne
     private Employee createdBy;
 
@@ -31,4 +32,24 @@ public class RequestReport {
 
     @Enumerated(EnumType.STRING)
     private ReportVersionType versionType;
+
+    // دورة التسعير التي بُني عليها التقرير (NULL للتقارير القديمة)
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "pricing_cycle_id")
+    private PricingCycle pricingCycle;
+
+    // مبالغ التقرير وقت إنشائه، حتى لا يضيع التاريخ عند إعادة التسعير
+    private Double subtotal;
+
+    private Double discountAmount;
+
+    private Double vatAmount;
+
+    private Double grandTotal;
+
+    private LocalDateTime sentAt;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "sent_by_id")
+    private Employee sentBy;
 }

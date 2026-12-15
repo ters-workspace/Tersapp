@@ -12,6 +12,8 @@ public interface WarrantyRepository extends JpaRepository<WarrantyRequest, Integ
     List<WarrantyRequest> findByCustomer_IdOrderByCreatedAtDesc(Integer customerId);
     boolean existsByRequestId(Integer requestId);
 
+    boolean existsByIdAndCustomer_User_Id(Integer id, Integer userId);
+
     Optional<WarrantyRequest> findByRequestId(Integer requestId);
     List<WarrantyRequest> findByCustomer_Id(Integer customerId);
 

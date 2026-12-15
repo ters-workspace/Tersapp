@@ -6,6 +6,11 @@ import org.example.tears.DTO.*;
 import org.example.tears.Enums.ChatStatus;
 import org.example.tears.Enums.MessageType;
 import org.example.tears.Enums.ReadStatus;
+import org.example.tears.Enums.NotificationActionType;
+import org.example.tears.Enums.NotificationCategory;
+import org.example.tears.Enums.NotificationEntityType;
+import org.example.tears.Enums.NotificationSection;
+import org.example.tears.Enums.NotificationType;
 import org.example.tears.Enums.UserRole;
 import org.example.tears.Model.*;
 import org.example.tears.Repository.*;
@@ -35,6 +40,11 @@ public class ChatService {
     private final UserRepository userRepo;
     private final PresenceService presenceService;
     private final EmployeeRepository employeeRepository;
+    private final NotificationService notificationService;
+    private final NotificationRepository notificationRepository;
+
+    /** أقصى طول لرسالة نصية. */
+    static final int MAX_MESSAGE_LENGTH = 4000;
 
 
     @Transactional
@@ -64,10 +74,9 @@ public class ChatService {
                 .orElseThrow(() ->
                         new ApiException("المحادثة غير موجودة"));
 
-        if (room.getTicket() != null) {
-            validateUserAccess(room.getTicket(), user);
-        } else {
-            validateDirectRoomAccess(room, user);
+        // نفس القاعدة المستخدمة في حارس اشتراكات WebSocket
+        if (!ChatAccessPolicy.canAccess(room, user)) {
+            throw new ApiException("غير مصرح لك بالدخول لهذه المحادثة");
         }
 
         return room;
@@ -82,6 +91,27 @@ public class ChatService {
                 .stream()
                 .map(message -> mapToResponse(message, user))
                 .toList();
+    }
+
+    /**
+     * سجل الرسائل مُقسّمًا لصفحات (الأحدث أولًا في الترقيم، ومرتبة تصاعديًا داخل الصفحة للعرض).
+     */
+    public Map<String, Object> getMessagesPage(Integer roomId, User user, int page, int size) {
+        ChatRoom room = getRoom(roomId, user);
+        int safeSize = Math.min(Math.max(size, 1), 100);
+        Page<ChatMessage> result = chatMessageRepository.findByChatRoomOrderByCreatedAtDesc(
+                room, org.springframework.data.domain.PageRequest.of(Math.max(page, 0), safeSize));
+        List<ChatMessageResponse> items = new java.util.ArrayList<>(result.getContent().stream()
+                .map(message -> mapToResponse(message, user))
+                .toList());
+        java.util.Collections.reverse(items);
+        Map<String, Object> body = new java.util.LinkedHashMap<>();
+        body.put("items", items);
+        body.put("page", result.getNumber());
+        body.put("size", result.getSize());
+        body.put("totalElements", result.getTotalElements());
+        body.put("hasMore", result.hasNext());
+        return body;
     }
 
     private void validateDirectRoomAccess(
@@ -171,17 +201,41 @@ public class ChatService {
                 .orElseThrow(() ->
                         new ApiException("المستخدم غير موجود"));
 
+        if (dto == null || dto.getRoomId() == null) {
+            throw new ApiException("رقم المحادثة مطلوب");
+        }
+
         ChatRoom room = getRoom(
                 dto.getRoomId(),
                 sender
         );
 
+        if (room.getStatus() == ChatStatus.CLOSED) {
+            throw new ApiException("المحادثة مغلقة");
+        }
+
+        MessageType type = dto.getType() == null ? MessageType.TEXT : dto.getType();
+        // رسائل النظام لا يرسلها المستخدم
+        if (type == MessageType.SYSTEM) {
+            throw new ApiException("نوع الرسالة غير صحيح");
+        }
+        String text = dto.getMessage() == null ? null : dto.getMessage().trim();
+        if (type == MessageType.TEXT && (text == null || text.isEmpty())) {
+            throw new ApiException("لا يمكن إرسال رسالة فارغة");
+        }
+        if (type != MessageType.TEXT && (dto.getFileUrl() == null || dto.getFileUrl().isBlank())) {
+            throw new ApiException("لا يمكن إرسال رسالة فارغة");
+        }
+        if (text != null && text.length() > MAX_MESSAGE_LENGTH) {
+            throw new ApiException("الرسالة طويلة جدًا (الحد 4000 حرف)");
+        }
+
         ChatMessage message = new ChatMessage();
 
         message.setChatRoom(room);
         message.setSender(sender);
-        message.setType(dto.getType());
-        message.setMessage(dto.getMessage());
+        message.setType(type);
+        message.setMessage(text == null || text.isEmpty() ? null : text);
         message.setFileUrl(dto.getFileUrl());
         message.setFileName(dto.getFileName());
         message.setFileSize(dto.getFileSize());
@@ -198,6 +252,43 @@ public class ChatService {
                 "/topic/chat/" + room.getId(),
                 response
         );
+
+        notifyOfflineParticipants(room, sender);
+    }
+
+    /**
+     * إشعار للطرف غير المتصل: مرة واحدة لكل محادثة طالما إشعارها السابق لم يُقرأ
+     * (قراءة المحادثة تُعلّم إشعارها مقروءًا فيُرسل التالي من جديد).
+     */
+    void notifyOfflineParticipants(ChatRoom room, User sender) {
+        String roomId = room.getId() == null ? null : room.getId().toString();
+        String senderName = sender.getFullName() == null ? "" : sender.getFullName();
+        for (User recipient : ChatAccessPolicy.participants(room)) {
+            if (recipient.getId().equals(sender.getId())) {
+                continue;
+            }
+            if (recipient.getPhoneNumber() != null && presenceService.isOnline(recipient.getPhoneNumber())) {
+                continue;
+            }
+            if (notificationRepository.existsByUserIdAndTypeAndEntityIdAndReadStatusFalse(
+                    recipient.getId(), NotificationType.CHAT_MESSAGE_RECEIVED, roomId)) {
+                continue;
+            }
+            notificationService.send(
+                    recipient,
+                    NotificationType.CHAT_MESSAGE_RECEIVED,
+                    NotificationCategory.CHAT,
+                    "رسالة جديدة",
+                    senderName.isEmpty() ? "لديك رسالة جديدة في المحادثة." : "لديك رسالة جديدة من " + senderName + ".",
+                    "New message",
+                    senderName.isEmpty() ? "You have a new message in the chat." : "You have a new message from " + senderName + ".",
+                    NotificationActionType.OPEN_ENTITY,
+                    NotificationEntityType.CHAT,
+                    roomId,
+                    NotificationSection.CHAT,
+                    null
+            );
+        }
     }
 
     private ChatMessageResponse mapToResponse(
@@ -215,6 +306,13 @@ public class ChatService {
         dto.setType(message.getType());
         dto.setMessage(message.getMessage());
 
+        // الرسالة المحذوفة: يبقى مكانها في السجل بدون محتواها أو مرفقاتها
+        boolean deleted = Boolean.TRUE.equals(message.getDeleted());
+        dto.setDeleted(deleted);
+        if (deleted) {
+            dto.setMessage(null);
+        }
+
         dto.setStatus(message.getReadStatus());
 
         dto.setMine(
@@ -227,6 +325,12 @@ public class ChatService {
         dto.setFileName(message.getFileName());
         dto.setFileSize(message.getFileSize());
         dto.setVoiceDuration(message.getVoiceDuration());
+        if (deleted) {
+            dto.setFileUrl(null);
+            dto.setFileName(null);
+            dto.setFileSize(null);
+            dto.setVoiceDuration(null);
+        }
 
         dto.setCreatedAt(message.getCreatedAt());
 
@@ -239,6 +343,10 @@ public class ChatService {
     ) {
 
         ChatRoom room = getRoom(roomId, currentUser);
+
+        // قراءة المحادثة تُعلّم إشعارها مقروءًا (فيُرسل إشعار جديد عند الرسالة التالية)
+        notificationRepository.markEntityAsRead(currentUser.getId(), NotificationType.CHAT_MESSAGE_RECEIVED,
+                room.getId().toString(), LocalDateTime.now());
 
         List<ChatMessage> messages =
                 chatMessageRepository
@@ -307,8 +415,11 @@ public class ChatService {
     @Transactional
     public void sendSystemMessage(ChatRoom room, String text) {
 
-        User admin = userRepo.findById(8)
-                .orElseThrow(() -> new ApiException("Admin غير موجود"));
+        // مرسل رسائل النظام: أول أدمن نشط (بدل معرّف ثابت قد لا يوجد في بيئة أخرى)
+        User admin = userRepo.findByRoleAndStatus(UserRole.ADMIN, org.example.tears.Enums.UserStatus.ACTIVE)
+                .stream()
+                .findFirst()
+                .orElseThrow(() -> new ApiException("الأدمن غير موجود"));
 
         ChatMessage message = new ChatMessage();
         message.setChatRoom(room);
@@ -328,32 +439,19 @@ public class ChatService {
 
     public void sendTyping(TypingDto dto, String phone) {
 
-        System.out.println("========== SEND TYPING ==========");
-        System.out.println("PHONE = " + phone);
-        System.out.println("ROOM ID = " + dto.getRoomId());
-        System.out.println("TYPING = " + dto.getTyping());
 
         User sender = userRepo.findByPhoneNumber(phone)
                 .orElseThrow(() ->
                         new ApiException("المستخدم غير موجود")
                 );
 
-        System.out.println(
-                "SENDER ID = " + sender.getId()
-        );
 
         ChatRoom room = getRoom(dto.getRoomId(), sender);
 
-        System.out.println(
-                "ROOM FOUND = " + room.getId()
-        );
 
         String destination =
                 "/topic/chat/" + room.getId() + "/typing";
 
-        System.out.println(
-                "TYPING DESTINATION = " + destination
-        );
 
         messagingTemplate.convertAndSend(
                 destination,
@@ -366,9 +464,6 @@ public class ChatService {
                 )
         );
 
-        System.out.println(
-                "TYPING SENT SUCCESSFULLY"
-        );
     }
 
     @Transactional
@@ -382,6 +477,13 @@ public class ChatService {
 
         ChatMessage message = chatMessageRepository.findById(dto.getMessageId())
                 .orElseThrow(() -> new ApiException("الرسالة غير موجودة"));
+
+        // يجب أن يكون المستخدم من أطراف المحادثة
+        getRoom(message.getChatRoom().getId(), user);
+
+        if (Boolean.TRUE.equals(message.getDeleted())) {
+            throw new ApiException("الرسالة محذوفة مسبقًا");
+        }
 
         // فقط صاحب الرسالة أو الأدمن
         if (!message.getSender().getId().equals(user.getId())

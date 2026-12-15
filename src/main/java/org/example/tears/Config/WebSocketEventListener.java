@@ -30,41 +30,24 @@ public class WebSocketEventListener {
     @EventListener
     public void handleConnect(SessionConnectEvent event) {
 
-        System.out.println("========== WEBSOCKET CONNECT EVENT ==========");
 
         StompHeaderAccessor accessor =
                 StompHeaderAccessor.wrap(event.getMessage());
 
         String sessionId = accessor.getSessionId();
 
-        System.out.println("SESSION = " + sessionId);
 
         User user = sessionRegistry.getUser(sessionId);
 
-        System.out.println("USER FROM SESSION = " + user);
 
         if (user == null) {
-            System.out.println(
-                    "PRESENCE CONNECT: USER NOT FOUND IN SESSION REGISTRY"
-            );
             return;
         }
 
-        System.out.println(
-                "PRESENCE CONNECT USER = "
-                        + user.getId()
-                        + " | "
-                        + user.getPhoneNumber()
-                        + " | SESSION = "
-                        + sessionId
-        );
 
         boolean becameOnline =
                 presenceService.online(user.getPhoneNumber());
 
-        System.out.println(
-                "BECAME ONLINE = " + becameOnline
-        );
 
         // نبث حالة المستخدم في كل اتصال جديد
         broadcastPresence(user, true);
@@ -99,32 +82,16 @@ public class WebSocketEventListener {
             boolean online
     ) {
 
-        System.out.println(
-                "========== BROADCAST PRESENCE =========="
-        );
 
-        System.out.println(
-                "USER ID = "
-                        + user.getId()
-                        + " | ONLINE = "
-                        + online
-        );
 
         List<ChatRoom> rooms =
                 chatRoomRepository.findAllRoomsForUser(
                         user.getId()
                 );
 
-        System.out.println(
-                "ROOMS FOUND = " + rooms.size()
-        );
 
         for (ChatRoom room : rooms) {
 
-            System.out.println(
-                    "PUBLISH PRESENCE -> /topic/chat/"
-                            + room.getId()
-            );
 
             messagingTemplate.convertAndSend(
                     "/topic/chat/" + room.getId(),

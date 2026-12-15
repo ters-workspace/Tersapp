@@ -77,4 +77,15 @@ public class Ticket {
         @ManyToOne
         @JoinColumn(name = "created_by_employee_id")
         private Employee createdByEmployee;
+
+        // ارتباط اختياري بالتقرير أو القطعة المعنية بالتذكرة
+        @ManyToOne(fetch = FetchType.LAZY)
+        @JoinColumn(name = "report_id",
+                foreignKey = @ForeignKey(name = "fk_ticket_report"))
+        private RequestReport report;
+
+        @ManyToOne(fetch = FetchType.LAZY)
+        @JoinColumn(name = "part_id",
+                foreignKey = @ForeignKey(name = "fk_ticket_part"))
+        private RequestPart part;
 }

@@ -4,6 +4,8 @@ import lombok.RequiredArgsConstructor;
 import org.example.tears.DTO.PricingRequestCardDto;
 import org.example.tears.DTO.PricingRequestDetailsDto;
 import org.example.tears.Model.CarServiceRequest;
+import org.example.tears.Repository.RequestApprovalRepository;
+import org.example.tears.Repository.RequestReportRepository;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -11,6 +13,31 @@ import org.springframework.stereotype.Service;
 public class PricingRequestMapper {
 
     private final RequestMapper requestMapper;
+    private final RequestReportRepository reportRepo;
+    private final RequestApprovalRepository approvalRepo;
+
+    public static final String REPORT_REJECTED_TAG = "تم رفض التقرير";
+
+    /** رفض العميل آخر تقرير تسعير مُرسل (رفض كل القطع). */
+    public boolean isLatestReportRejected(CarServiceRequest request) {
+        if (request.getId() == null) {
+            return false;
+        }
+        return reportRepo.findByRequest_IdAndLatestTrue(request.getId())
+                .filter(report -> report.isSent())
+                .flatMap(report -> approvalRepo.findByReport_Id(report.getId()))
+                .map(approval -> Boolean.FALSE.equals(approval.getApproved()))
+                .orElse(false);
+    }
+
+    private void applyTags(CarServiceRequest request, java.util.List<String> tags,
+                           java.util.function.Consumer<Boolean> rejectedSetter) {
+        boolean rejected = isLatestReportRejected(request);
+        rejectedSetter.accept(rejected);
+        if (rejected) {
+            tags.add(REPORT_REJECTED_TAG);
+        }
+    }
 
 
 
@@ -54,6 +81,8 @@ public class PricingRequestMapper {
         }
 
         dto.setCreatedAt(request.getCreatedAt());
+
+        applyTags(request, dto.getTags(), dto::setReportRejected);
 
         return dto;
     }
@@ -118,6 +147,8 @@ public class PricingRequestMapper {
                 )
         );
 
+        applyTags(request, dto.getTags(), dto::setReportRejected);
+
         return dto;
     }
 
@@ -134,7 +165,7 @@ public class PricingRequestMapper {
         return letters + "-" + numbers;
     }
 
-    private String formatArabicPlate(String plate) {
+    public String formatArabicPlate(String plate) {
 
         if (plate == null || plate.isBlank()) {
             return plate;

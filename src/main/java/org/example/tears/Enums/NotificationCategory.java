@@ -11,5 +11,6 @@ public enum NotificationCategory {
     COUPON,
     SUPPORT,
     WARRANTY,
-    SYSTEM
+    SYSTEM,
+    ACCOUNT
 }

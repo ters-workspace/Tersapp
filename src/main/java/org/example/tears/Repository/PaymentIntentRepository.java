@@ -17,6 +17,12 @@ import org.springframework.data.repository.query.Param;
 
 public interface PaymentIntentRepository extends JpaRepository<PaymentIntent, Integer> {
 
+    @Query("select p from PaymentIntent p " +
+            "left join p.serviceRequest sr left join p.report r " +
+            "where sr.id = :requestId or r.request.id = :requestId " +
+            "order by p.createdAt asc")
+    List<PaymentIntent> findAllForRequest(@Param("requestId") Integer requestId);
+
 
     Optional<PaymentIntent> findByInvoiceId(
             String invoiceId
@@ -26,6 +32,22 @@ public interface PaymentIntentRepository extends JpaRepository<PaymentIntent, In
     Optional<PaymentIntent> findByServiceRequestIdAndType(
             Integer serviceRequestId,
             PaymentIntentType type
+    );
+
+    List<PaymentIntent> findByReport_IdAndTypeOrderByCreatedAtDescIdDesc(
+            Integer reportId,
+            PaymentIntentType type
+    );
+
+    Optional<PaymentIntent> findFirstByReport_IdAndTypeOrderByCreatedAtDescIdDesc(
+            Integer reportId,
+            PaymentIntentType type
+    );
+
+    boolean existsByReport_IdAndTypeAndPaymentStatus(
+            Integer reportId,
+            PaymentIntentType type,
+            PaymentStatus paymentStatus
     );
 
     boolean existsByAppointmentDateAndAppointmentTimeAndPaymentStatusInAndExpiresAtAfter(

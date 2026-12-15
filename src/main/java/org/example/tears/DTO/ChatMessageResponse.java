@@ -28,6 +28,9 @@ public class ChatMessageResponse {
 
     private Integer voiceDuration;
 
+    // رسالة محذوفة: يظهر مكانها بدون محتوى
+    private Boolean deleted;
+
     private LocalDateTime createdAt;
 
     private ReadStatus status;

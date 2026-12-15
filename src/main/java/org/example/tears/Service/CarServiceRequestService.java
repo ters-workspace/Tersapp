@@ -57,7 +57,7 @@ public class CarServiceRequestService {
     private final WalletService walletService;
     private final PaymentIntentRepository paymentIntentRepository;
 
-    @Value("${MOYASAR_SECRET_KEY}")
+    @Value("${moyasar.secret-key}")
     private String secretKey;
 
 
@@ -1043,28 +1043,8 @@ public class CarServiceRequestService {
         // =========================
         // Cancellation Notification
         // =========================
-
-        notificationService.send(
-
-                req.getCustomer().getUser(),
-
-                NotificationType.REQUEST_CANCELLED,
-                NotificationCategory.REQUEST,
-
-                "تم إلغاء الطلب",
-
-                "تم إلغاء الطلب #"
-                        + req.getOrderNumber()
-                        + ". تم إرجاع مبلغ الدفعة الأولى إلى محفظتك.",
-
-                NotificationActionType.OPEN_ENTITY,
-
-                NotificationEntityType.REQUEST,
-
-                req.getId().toString(),
-
-                NotificationSection.REQUESTS
-        );
+        notificationService.notifyRequestCustomer(req, NotificationTemplate.REQUEST_CANCELLED, null,
+                "REQUEST_CANCELLED:" + req.getId());
     }
 
 
@@ -1269,6 +1249,19 @@ public class CarServiceRequestService {
             );
         }
 
+        // طلب تأكد بكوبون يغطي الدفعة الأولية كاملة (لم يُدفع شيء): الإلغاء يُغلق الاسترداد بمبلغ 0
+        // دون محفظة ودون Moyasar (حساب الاسترداد العادي يرفض المبلغ صفر فكان يمنع الإلغاء)
+        if (PaymentIntentService.isCoveredByCoupon(request)) {
+            request.setRefundMethod(refundMethod);
+            request.setRefundAmountHalalah(0);
+            request.setRefundTransactionId(request.getInitialTransactionId());
+            request.setRefundStatus(RefundStatus.REFUNDED);
+            request.setRefundedAt(LocalDateTime.now());
+            request.setInitialPaymentStatus(PaymentStatus.REFUNDED);
+            request.setRefunded(true);
+            requestRepository.save(request);
+            return;
+        }
         Integer refundAmount =
                 calculateRefundAmount(request);
 
@@ -1339,6 +1332,11 @@ public class CarServiceRequestService {
 
             request.setRefunded(true);
             requestRepository.save(request);
+
+            notificationService.notifyRequestCustomer(request, NotificationTemplate.REFUND_COMPLETED,
+                    java.util.Map.of("amount",
+                            String.valueOf(NotificationService.money(refundAmount / 100.0))),
+                    "REFUND_COMPLETED:" + request.getId());
 
         } catch (Exception e) {
 

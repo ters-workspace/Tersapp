@@ -25,13 +25,35 @@ public class NotificationController {
     private final AuthService authService;
 
 
-    // إشعاراتي
+    // إشعاراتي: بدون page/size تعيد الكل كما كانت؛ مع page/size تعيد صفحة (page يبدأ من 0).
+    // اللغة: lang=en أو Accept-Language: en، والافتراضي العربية.
     @GetMapping("/my-notification")
     public NotificationListResponse myNotifications(
-            @AuthenticationPrincipal User user
+            @AuthenticationPrincipal User user,
+            @RequestParam(required = false) Integer page,
+            @RequestParam(required = false) Integer size,
+            @RequestParam(defaultValue = "false") boolean unreadOnly,
+            @RequestParam(required = false) String lang,
+            @RequestHeader(value = "Accept-Language", required = false) String acceptLanguage
     ) {
-        return notificationService
-                .getUserNotifications(user.getId());
+        String language = lang != null ? lang : acceptLanguage;
+        if (page == null && size == null && !unreadOnly) {
+            return notificationService.getAllUserNotifications(user.getId(), language);
+        }
+        return notificationService.getUserNotifications(
+                user.getId(),
+                page == null ? 0 : page,
+                size == null ? 20 : size,
+                unreadOnly,
+                language
+        );
+    }
+
+    // عدد الإشعارات غير المقروءة (للشارة)
+    @GetMapping("/unread-count")
+    public ApiResponse unreadCount(@AuthenticationPrincipal User user) {
+        return new ApiResponse(true, "عدد الإشعارات غير المقروءة",
+                notificationService.unreadCount(user.getId()));
     }
 
 

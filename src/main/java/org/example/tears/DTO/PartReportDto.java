@@ -21,4 +21,12 @@ public class PartReportDto {
 
         private Boolean priced = false;
 
+        private String notes;
+
+        // قطعة عمل مدفوعة: معتمدة ومسددة ومقفلة عن التعديل
+        private Boolean paid;
+
+        // مدفوعة أو ضمن عملية دفع قائمة: لا تُعدّل ولا تُحذف ولا يُعاد تسعيرها
+        private Boolean locked;
+
 }

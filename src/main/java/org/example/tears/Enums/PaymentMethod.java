@@ -7,5 +7,7 @@ public enum PaymentMethod {
     TAMARA,
     TABBY,
     WALLET,
-    BASITAH
+    BASITAH,
+    // كوبون يغطي المبلغ كاملًا (لا بوابة ولا محفظة). يتطلب database/08: أعمدة طريقة الدفع VARCHAR
+    COUPON
 }

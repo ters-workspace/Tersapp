@@ -24,12 +24,21 @@ public class RequestStatusHistory {
                 private StaffRequestStatus staffStatus;
 
                 @Enumerated(EnumType.STRING)
+                private StaffRequestStatus previousStaffStatus;
+
+                @Enumerated(EnumType.STRING)
                 private CustomerRequestStatus customerStatus;
 
                 @Enumerated(EnumType.STRING)
                 private PricingStatus pricingStatus;
 
                 private Integer changedBy;
+
+                @Column(length = 32)
+                private String changedByRole;
+
+                @Column(columnDefinition = "TEXT")
+                private String changeReason;
 
                 private LocalDateTime changedAt;
 

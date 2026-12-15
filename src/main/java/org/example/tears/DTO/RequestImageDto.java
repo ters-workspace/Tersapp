@@ -14,4 +14,6 @@ public class RequestImageDto {
     private String status;
 
     private LocalDateTime uploadedAt;
+
+    private Boolean receivingSession;
 }

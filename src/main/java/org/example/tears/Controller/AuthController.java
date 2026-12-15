@@ -11,6 +11,8 @@ import org.example.tears.InpDTO.LoginDTO;
 import org.example.tears.Model.User;
 import org.example.tears.Service.AuthService;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
@@ -153,8 +155,12 @@ public class AuthController {
     }
 
     @DeleteMapping("/dev/delete/{phone}")
-    public ApiResponse deleteByPhone(@PathVariable String phone) {
-        authService.deleteByPhone(phone);
+    @PreAuthorize("hasRole('ADMIN')")
+    public ApiResponse deleteByPhone(
+            @PathVariable String phone,
+            @AuthenticationPrincipal User actor
+    ) {
+        authService.deleteByPhone(phone, actor);
         return new ApiResponse(true,"Deleted");
     }
 

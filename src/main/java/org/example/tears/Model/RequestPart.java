@@ -9,6 +9,7 @@ import lombok.Setter;
 @Setter
 @Entity
 public class RequestPart {
+
                 @Id
                 @GeneratedValue(strategy = GenerationType.IDENTITY)
                 private Integer id;
@@ -36,4 +37,9 @@ public class RequestPart {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "report_id")
     private RequestReport report;
+
+    // لنسخ التقرير فقط: معرّف قطعة العمل التي نُسخت منها (هوية القطعة عبر الإصدارات).
+    // NULL لقطع العمل نفسها وللنسخ القديمة قبل هذا التعديل.
+    @Column(name = "source_part_id")
+    private Integer sourcePartId;
         }

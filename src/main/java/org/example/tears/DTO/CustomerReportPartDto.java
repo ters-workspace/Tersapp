@@ -19,4 +19,11 @@ public class CustomerReportPartDto {
 
     private Double total;
 
+    // قرار العميل وحالة السداد لكل قطعة (منفصلتان)
+    private Integer sourcePartId;
+    private org.example.tears.Enums.PartDecision decision;
+    private org.example.tears.Enums.PartPaymentStatus paymentStatus;
+    private Boolean decisionRequired;
+    private Boolean canChangeDecision;
+
 }

@@ -34,6 +34,9 @@ public class TicketDetailsDto {
 
     private TicketStatus status;
 
+    // قرار الإدارة على تذكرة الرجوع: ACCEPTED | REJECTED | null (من وصف التذكرة، دون عمود جديد)
+    private String adminDecision;
+
     private String description;
 
     private LocalDateTime createdAt;
@@ -56,6 +59,10 @@ public class TicketDetailsDto {
     private String assignedSupportEmployeePhone;
 
     private String assignedSupportEmployee;
+
+    // ارتباط اختياري بالتقرير/القطعة
+    private Integer reportId;
+    private Integer partId;
 
 
 }

@@ -21,6 +21,8 @@ import java.time.LocalTime;
                         name = "uk_payment_intent_request_type",
                         columnNames = {"service_request_id", "type"}
                 )
+                // أُزيل uk_payment_intent_report_type: التقرير الواحد قد تتعدد محاولات دفعه
+                // (دفع لقطع معتمدة على دفعات، وإعادة المحاولة بعد الفشل) مع حفظ كل محاولة كسجل.
         }
 )
 @Data
@@ -74,6 +76,11 @@ public class PaymentIntent {
     @ManyToOne
     @JoinColumn(name = "service_request_id")
     private CarServiceRequest serviceRequest;
+
+    // الدفعات النهائية تخص نسخة التقرير، أما REQUEST فيبقى مرتبطاً بالطلب فقط.
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "report_id")
+    private RequestReport report;
 
     private String invoiceId;
     private String checkoutUrl;

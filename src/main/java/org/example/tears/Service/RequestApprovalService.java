@@ -15,6 +15,8 @@ import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
@@ -40,6 +42,9 @@ import java.util.stream.Collectors;
     private final AppointmentService appointmentService;
     private final RequestNoteRepository noteRepo;
     private final RequestQueryService requestQueryService;
+        private final RequestStatusHistoryRepository statusHistoryRepo;
+        private final PaymentIntentRepository paymentIntentRepo;
+    private final PartApprovalService partApprovalService;
 
 
     public ResponseEntity<byte[]> downloadCustomerReport(
@@ -57,11 +62,73 @@ import java.util.stream.Collectors;
         }
 
         RequestReport report =
-                reportRepo.findByRequest_IdAndLatestTrue(requestId)
+                customerVisibleLatestReport(requestId)
                         .orElseThrow(() ->
                                 new ApiException("لا يوجد تقرير"));
 
         return requestPricingService.generatePdf(report);
+    }
+
+    public ResponseEntity<byte[]> downloadCustomerReportByReportId(
+            Integer reportId,
+            Customer customer
+    ) throws Exception {
+        RequestReport report = reportRepo.findById(reportId)
+                .orElseThrow(() -> new ApiException("التقرير غير موجود"));
+        assertReportOwner(report, customer);
+        return requestPricingService.generatePdf(report);
+    }
+
+    @Transactional(readOnly = true)
+    public List<EmployeeReportCardDto> getAdminRequestReports(Integer requestId) {
+        requestRepo.findById(requestId)
+                .orElseThrow(() -> new ApiException("الطلب غير موجود"));
+        return reportRepo.findByRequest_IdOrderByCreatedAtAsc(requestId).stream()
+                .map(report -> {
+                    RequestApproval approval = approvalRepo.findByReport_Id(report.getId()).orElse(null);
+                    EmployeeReportCardDto card = new EmployeeReportCardDto();
+                    card.setReportId(report.getId());
+                    card.setReportName(reportName(report));
+                    card.setReportNumber(report.getReportNumber());
+                    card.setVersion(report.getVersion());
+                    card.setVersionType(report.getVersionType());
+                    card.setStatus(mapStatus(approval).name());
+                    card.setCreatedAt(report.getCreatedAt());
+                    card.setLatest(report.getLatest());
+                    card.setSent(report.isSent());
+                    card.setPreviewUrl(adminReportUrl(requestId, report.getId(), "preview"));
+                    card.setFileUrl(adminReportUrl(requestId, report.getId(), "download"));
+                    return card;
+                }).toList();
+    }
+
+    @Transactional(readOnly = true)
+    public ReportPreviewDto getAdminReportPreview(Integer requestId, Integer reportId) {
+        RequestReport report = getAdminReportForRequest(requestId, reportId);
+        ReportPreviewDto preview = buildReportPreview(report, report.getRequest());
+        preview.setFileUrl(adminReportUrl(requestId, reportId, "download"));
+        return preview;
+    }
+
+    public ResponseEntity<byte[]> downloadAdminReport(Integer requestId, Integer reportId)
+            throws Exception {
+        return requestPricingService.generatePdf(getAdminReportForRequest(requestId, reportId));
+    }
+
+    private RequestReport getAdminReportForRequest(Integer requestId, Integer reportId) {
+        requestRepo.findById(requestId)
+                .orElseThrow(() -> new ApiException("الطلب غير موجود"));
+        RequestReport report = reportRepo.findById(reportId)
+                .orElseThrow(() -> new ApiException("التقرير غير موجود"));
+        if (report.getRequest() == null || !requestId.equals(report.getRequest().getId())) {
+            throw new ApiException("التقرير لا يتبع هذا الطلب", 404);
+        }
+        return report;
+    }
+
+    private String adminReportUrl(Integer requestId, Integer reportId, String action) {
+        return "/api/v1/tears/admin/requests/" + requestId
+                + "/reports/" + reportId + "/" + action;
     }
 
     @Transactional(readOnly = true)
@@ -80,16 +147,36 @@ import java.util.stream.Collectors;
         }
 
         RequestReport report =
-                reportRepo.findByRequest_IdAndLatestTrue(requestId)
+                customerVisibleLatestReport(requestId)
                         .orElseThrow(() ->
                                 new ApiException("التقرير غير موجود"));
 
+        return buildReportPreview(report, request);
+    }
+
+    @Transactional(readOnly = true)
+    public ReportPreviewDto getReportByReportId(Integer reportId, Customer customer) {
+        RequestReport report = reportRepo.findById(reportId)
+                .orElseThrow(() -> new ApiException("التقرير غير موجود"));
+        CarServiceRequest request = report.getRequest();
+        assertReportOwner(report, customer);
+        return buildReportPreview(report, request);
+    }
+
+    private ReportPreviewDto buildReportPreview(RequestReport report, CarServiceRequest request) {
         List<RequestPart> parts =
                 partRepo.findByReport_Id(report.getId());
 
         ReportPreviewDto dto = new ReportPreviewDto();
 
         dto.setRequestId(request.getId());
+        dto.setReportId(report.getId());
+        dto.setReportName(reportName(report));
+        dto.setReportNumber(report.getReportNumber());
+        dto.setVersion(report.getVersion());
+        dto.setVersionType(report.getVersionType());
+        dto.setReportDate(report.getCreatedAt());
+        dto.setFileUrl(reportFileUrl(report.getId()));
         dto.setOrderNumber(request.getOrderNumber());
         dto.setProblemDescription(request.getProblemDescription());
 
@@ -104,13 +191,16 @@ import java.util.stream.Collectors;
         // ==========================================
 
         RequestApproval approval =
-                approvalRepo.findByRequest_Id(requestId)
+                approvalRepo.findByReport_Id(report.getId())
                         .orElse(null);
 
         if (approval != null) {
             dto.setCustomerApproved(
                     approval.getApproved()
             );
+            dto.setReportStatus(mapStatus(approval));
+        } else {
+            dto.setReportStatus(CustomerReportStatus.UNKNOWN);
         }
 
         // ==========================================
@@ -145,10 +235,7 @@ import java.util.stream.Collectors;
                             ? 0
                             : part.getQuantity();
 
-            int labor =
-                    part.getLaborCost() == null
-                            ? 0
-                            : part.getLaborCost();
+            int labor = LaborCostPolicy.laborTotal(part);
 
             int partsCost =
                     partPrice * quantity;
@@ -198,6 +285,26 @@ import java.util.stream.Collectors;
         // DTO
         // ==========================================
 
+        // قرار كل قطعة وحالة سدادها + ملخص الموافقات (للتقارير المرئية للعميل)
+        if (RepairCycleService.isVisibleToCustomer(report)) {
+            PartApprovalReportDto approvalView = partApprovalService.toReportDto(request, report);
+            Map<Integer, PartApprovalItemDto> byPart = approvalView == null || approvalView.getParts() == null
+                    ? Map.of()
+                    : approvalView.getParts().stream()
+                    .collect(Collectors.toMap(PartApprovalItemDto::getPartId, Function.identity(), (a, b) -> a));
+            for (CustomerReportPartDto p : list) {
+                PartApprovalItemDto item = byPart.get(p.getPartId());
+                if (item != null) {
+                    p.setSourcePartId(item.getSourcePartId());
+                    p.setDecision(item.getDecision());
+                    p.setPaymentStatus(item.getPaymentStatus());
+                    p.setDecisionRequired(item.getDecisionRequired());
+                    p.setCanChangeDecision(item.getCanChangeDecision());
+                }
+            }
+            dto.setApprovalSummary(approvalView == null ? null : approvalView.getSummary());
+        }
+
         dto.setParts(list);
 
         dto.setTotalPartsPrice(
@@ -237,98 +344,268 @@ import java.util.stream.Collectors;
             ReportApprovalFilter status
     ) {
 
-        List<RequestApproval> approvals;
+        List<RequestReport> reports = reportRepo
+                .findByRequest_Customer_IdOrderByCreatedAtAsc(customer.getId())
+                .stream()
+                .filter(RepairCycleService::isVisibleToCustomer)
+                .toList();
+        if (reports.isEmpty()) return List.of();
 
-        switch (status) {
+        Map<Integer, RequestApproval> approvalsByReport = approvalRepo
+                .findByReport_IdIn(reports.stream().map(RequestReport::getId).toList())
+                .stream()
+                .collect(Collectors.toMap(a -> a.getReport().getId(), Function.identity()));
 
-            case APPROVED ->
-                    approvals =
-                            approvalRepo
-                                    .findByRequest_CustomerAndApproved(
-                                            customer,
-                                            true
-                                    );
+        return reports.stream()
+                .map(report -> toReportCard(report, approvalsByReport.get(report.getId())))
+                .filter(card -> status == ReportApprovalFilter.ALL
+                        || card.getReportStatus().name().equals(status.name()))
+                .toList();
+    }
 
-            case REJECTED ->
-                    approvals =
-                            approvalRepo
-                                    .findByRequest_CustomerAndApproved(
-                                            customer,
-                                            false
-                                    );
-
-            case PENDING ->
-                    approvals =
-                            approvalRepo
-                                    .findByRequest_CustomerAndApprovedIsNull(
-                                            customer
-                                    );
-
-            default ->
-                    approvals =
-                            approvalRepo
-                                    .findByRequest_Customer(
-                                            customer
-                                    );
+    @Transactional(readOnly = true)
+    public List<CustomerRequestTimelineItemDto> getCustomerRequestTimeline(
+            Integer requestId,
+            Customer customer
+    ) {
+        CarServiceRequest request = requestRepo.findById(requestId)
+                .orElseThrow(() -> new ApiException("الطلب غير موجود"));
+        if (customer == null || request.getCustomer() == null
+                || !request.getCustomer().getId().equals(customer.getId())) {
+            throw new ApiException("غير مصرح لك");
         }
 
-        return approvals.stream()
-                .map(approval -> {
+        List<CustomerRequestTimelineItemDto> items = new ArrayList<>();
+        List<RequestReport> reports = reportRepo.findByRequest_IdOrderByCreatedAtAsc(requestId);
+        Map<Integer, RequestApproval> approvals = new HashMap<>();
+        if (!reports.isEmpty()) {
+            approvalRepo.findByReport_IdIn(reports.stream().map(RequestReport::getId).toList())
+                    .forEach(a -> approvals.put(a.getReport().getId(), a));
+        }
 
-                    CarServiceRequest request =
-                            approval.getRequest();
+        for (RequestReport report : reports) {
+            RequestApproval approval = approvals.get(report.getId());
+            CustomerReportStatus reportStatus = mapStatus(approval);
+            CustomerRequestTimelineItemDto item = new CustomerRequestTimelineItemDto();
+            item.setItemType("REPORT");
+            item.setTitle(reportName(report));
+            item.setStatus(reportStatus.name());
+            item.setDate(report.getCreatedAt());
+            item.setCompleted(approval != null && approval.getApproved() != null);
+            item.setCurrent(approval != null
+                    && Boolean.TRUE.equals(report.getLatest())
+                    && reportStatus == CustomerReportStatus.PENDING);
+            item.setReportId(report.getId());
+            item.setReportName(reportName(report));
+            item.setReportNumber(report.getReportNumber());
+            item.setVersion(report.getVersion());
+            item.setVersionType(report.getVersionType());
+            item.setFileUrl(reportFileUrl(report.getId()));
+            items.add(item);
+        }
 
-                    CustomerReportCardDto dto =
-                            new CustomerReportCardDto();
+        List<RequestStatusHistory> history = statusHistoryRepo
+                .findByRequest_IdOrderByChangedAtAsc(requestId);
+        for (int i = 0; i < history.size(); i++) {
+            RequestStatusHistory record = history.get(i);
+            boolean current = i == history.size() - 1
+                    && record.getStaffStatus() == request.getStaffStatus();
+            CustomerRequestTimelineItemDto item = new CustomerRequestTimelineItemDto();
+            item.setItemType("ACTION");
+            item.setTitle(actionName(record.getStaffStatus()));
+            item.setStatus(current ? "IN_PROGRESS"
+                    : record.getStaffStatus() == null ? "UNKNOWN" : "COMPLETED");
+            item.setDate(record.getChangedAt());
+            item.setCompleted(!current);
+            item.setCurrent(current);
+            items.add(item);
+        }
 
-                    dto.setRequestId(
-                            request.getId()
-                    );
+        List<PaymentIntent> paymentIntents = paymentIntentRepo.findAllForRequest(requestId);
+        LocalDateTime timelineNow = LocalDateTime.now();
+        paymentIntents.forEach(intent -> {
+            CustomerRequestTimelineItemDto item = new CustomerRequestTimelineItemDto();
+            item.setItemType("PAYMENT");
+            item.setTitle(intent.getType() == PaymentIntentType.FINAL_PAYMENT
+                    ? "دفعة التقرير" : "الدفعة الأولية");
+            item.setStatus(intent.getPaymentStatus() == null ? "UNKNOWN" : intent.getPaymentStatus().name());
+            item.setDate(intent.getPaidAt() != null ? intent.getPaidAt() : intent.getCreatedAt());
+            item.setCompleted(intent.getPaymentStatus() == PaymentStatus.PAID);
+            // محاولة مهجورة انتهت صلاحيتها (مثل INITIATED قديمة) لا تُعرض كعملية دفع جارية
+            item.setCurrent(RepairCycleService.isActive(intent, timelineNow));
+            if (intent.getReport() != null) {
+                RequestReport report = intent.getReport();
+                item.setReportId(report.getId());
+                item.setReportName(reportName(report));
+                item.setReportNumber(report.getReportNumber());
+                item.setVersion(report.getVersion());
+                item.setVersionType(report.getVersionType());
+                item.setFileUrl(reportFileUrl(report.getId()));
+            }
+            items.add(item);
+        });
 
-                    dto.setOrderNumber(
-                            request.getOrderNumber()
-                    );
+        boolean hasInitialPaymentRecord = paymentIntents.stream()
+                .anyMatch(intent -> intent.getType() == PaymentIntentType.REQUEST);
+        if (!hasInitialPaymentRecord && request.isInitialPaid()) {
+            CustomerRequestTimelineItemDto item = new CustomerRequestTimelineItemDto();
+            item.setItemType("PAYMENT");
+            item.setTitle("الدفعة الأولية");
+            item.setStatus(PaymentStatus.PAID.name());
+            item.setDate(request.getCreatedAt());
+            item.setCompleted(true);
+            item.setCurrent(false);
+            items.add(item);
+        }
 
-                    dto.setServiceType(
-                            request.getServiceOption()
-                                    .name()
-                    );
-
-                    dto.setReportStatus(
-                            mapStatus(approval)
-                    );
-
-                    dto.setRequestState(
-                            RequestState.valueOf(
-                                    requestMapper.mapRequestState(
-                                            request
-                                    )
-                            )
-                    );
-
-                    RequestReport report =
-                            reportRepo
-                                    .findByRequest_IdAndLatestTrue(
-                                            request.getId()
-                                    )
-                                    .orElse(null);
-
-                    if (report != null) {
-
-                        dto.setReportDate(
-                                report.getCreatedAt()
-                        );
-                    }
-
-                    return dto;
-
-                })
+        // دفعة التقرير مسجلة فقط إن وُجدت محاولة FINAL_PAYMENT مدفوعة؛ محاولة غير مكتملة لا تكفي
+        boolean hasPaidFinalIntent = paymentIntents.stream()
+                .anyMatch(intent -> intent.getType() == PaymentIntentType.FINAL_PAYMENT
+                        && intent.getPaymentStatus() == PaymentStatus.PAID);
+        // سداد قديم من المحفظة بلا محاولة دفع (مُرحَّل بـ 04d): عنصر لكل حركة بتاريخها وتقريرها
+        List<PartPaymentHistoryDto> walletSettlements = hasPaidFinalIntent ? List.of()
+                : partApprovalService.paymentHistory(requestId).stream()
+                .filter(row -> row.getPaymentIntentId() == null
+                        && row.getStatus() == PaymentStatus.PAID)
                 .toList();
+        for (PartPaymentHistoryDto row : walletSettlements) {
+            CustomerRequestTimelineItemDto item = new CustomerRequestTimelineItemDto();
+            item.setItemType("PAYMENT");
+            item.setTitle("دفعة التقرير");
+            item.setStatus(PaymentStatus.PAID.name());
+            item.setDate(row.getPaidAt());
+            item.setCompleted(true);
+            item.setCurrent(false);
+            if (row.getReportId() != null) {
+                reportRepo.findById(row.getReportId()).ifPresent(report -> {
+                    item.setReportId(report.getId());
+                    item.setReportName(reportName(report));
+                    item.setReportNumber(report.getReportNumber());
+                    item.setVersion(report.getVersion());
+                    item.setVersionType(report.getVersionType());
+                    item.setFileUrl(reportFileUrl(report.getId()));
+                });
+            }
+            items.add(item);
+        }
+        if (!hasPaidFinalIntent && walletSettlements.isEmpty() && request.isFinalPaid()) {
+            CustomerRequestTimelineItemDto item = new CustomerRequestTimelineItemDto();
+            item.setItemType("PAYMENT");
+            item.setTitle("دفعة التقرير");
+            item.setStatus(PaymentStatus.PAID.name());
+            item.setDate(request.getLastUpdated());
+            item.setCompleted(true);
+            item.setCurrent(false);
+            items.add(item);
+        }
+
+        if (request.getPartsRegisteredAt() != null && history.stream()
+                .noneMatch(h -> h.getStaffStatus() == StaffRequestStatus.PARTS_REGISTERING)) {
+            CustomerRequestTimelineItemDto item = new CustomerRequestTimelineItemDto();
+            item.setItemType("ACTION");
+            item.setTitle("تسجيل القطع المطلوبة");
+            item.setStatus("COMPLETED");
+            item.setDate(request.getPartsRegisteredAt());
+            item.setCompleted(true);
+            item.setCurrent(request.getStaffStatus() == StaffRequestStatus.PARTS_REGISTERING);
+            items.add(item);
+        }
+
+        noteRepo.findByRequestIdOrderByCreatedAtAsc(requestId).forEach(note -> {
+            CustomerRequestTimelineItemDto item = new CustomerRequestTimelineItemDto();
+            item.setItemType("NOTE");
+            item.setTitle(note.getType() == RequestNoteType.CUSTOMER
+                    ? "ملاحظة العميل" : "ملاحظة على الطلب");
+            item.setDescription(note.getNote());
+            item.setStatus("COMPLETED");
+            item.setDate(note.getCreatedAt());
+            item.setCompleted(true);
+            item.setCurrent(false);
+            items.add(item);
+        });
+
+        items.sort(Comparator.comparing(CustomerRequestTimelineItemDto::getDate,
+                Comparator.nullsLast(Comparator.naturalOrder())));
+        return items;
+    }
+
+    private CustomerReportCardDto toReportCard(RequestReport report, RequestApproval approval) {
+        CarServiceRequest request = report.getRequest();
+        CustomerReportCardDto dto = new CustomerReportCardDto();
+        dto.setRequestId(request.getId());
+        dto.setReportId(report.getId());
+        dto.setReportName(reportName(report));
+        dto.setReportNumber(report.getReportNumber());
+        dto.setVersion(report.getVersion());
+        dto.setVersionType(report.getVersionType());
+        dto.setFileUrl(reportFileUrl(report.getId()));
+        dto.setOrderNumber(request.getOrderNumber());
+        dto.setServiceType(request.getServiceOption() == null ? null : request.getServiceOption().name());
+        dto.setReportStatus(mapStatus(approval));
+        dto.setRequestState(RequestState.valueOf(requestMapper.mapRequestState(request)));
+        dto.setReportDate(report.getCreatedAt());
+        return dto;
+    }
+
+    private String reportName(RequestReport report) {
+        String baseName;
+        if (report.getVersionType() == ReportVersionType.PRICING) {
+            baseName = "تقرير التسعير";
+        } else if (report.getVersionType() == ReportVersionType.CUSTOMER_MODIFICATION) {
+            baseName = "التقرير المعدل";
+        } else {
+            baseName = "تقرير الصيانة";
+        }
+        return report.getVersion() == null ? baseName : baseName + " - الإصدار " + report.getVersion();
+    }
+
+    private String reportFileUrl(Integer reportId) {
+        return "/api/v1/tears/customer/requests/reports/" + reportId + "/download";
+    }
+
+    // آخر تقرير مرئي للعميل (المرسل، أو القديم قبل دورات التسعير)
+    private java.util.Optional<RequestReport> customerVisibleLatestReport(Integer requestId) {
+        return reportRepo.findByRequest_IdAndLatestTrue(requestId)
+                .filter(RepairCycleService::isVisibleToCustomer)
+                .or(() -> reportRepo.findTopByRequest_IdAndSentTrueOrderByVersionDesc(requestId));
+    }
+
+    private void assertReportOwner(RequestReport report, Customer customer) {
+        if (!RepairCycleService.isVisibleToCustomer(report)) {
+            throw new ApiException("التقرير غير موجود");
+        }
+        if (report.getRequest() == null || report.getRequest().getCustomer() == null
+                || customer == null
+                || !report.getRequest().getCustomer().getId().equals(customer.getId())) {
+            throw new ApiException("غير مصرح لك");
+        }
+    }
+
+    private String actionName(StaffRequestStatus status) {
+        if (status == null) return "إجراء الطلب";
+        return switch (status) {
+            case NEW -> "إنشاء الطلب";
+            case RECEIVED -> "تم استلام السيارة";
+            case INSPECTION_IN_PROGRESS -> "جاري الفحص";
+            case TESTING -> "قيد التجربة";
+            case PARTS_REGISTERING -> "تسجيل القطع المطلوبة";
+            case PRICING -> "جاري التسعير";
+            case REPORT_WRITING -> "إرفاق التقرير";
+            case PURCHASING -> "جاري شراء القطع";
+            case REPAIRING -> "جاري الإصلاح";
+            case DELIVERY_IN_PROGRESS -> "جاهز للتسليم";
+            case DELIVERED -> "تم التسليم";
+            default -> status.name();
+        };
     }
 
     private CustomerReportStatus mapStatus(RequestApproval approval) {
 
-        if (approval == null || approval.getApproved() == null) {
+        if (approval == null) {
+            return CustomerReportStatus.UNKNOWN;
+        }
+
+        if (approval.getApproved() == null) {
             return CustomerReportStatus.PENDING;
         }
 
@@ -337,503 +614,52 @@ import java.util.stream.Collectors;
                 : CustomerReportStatus.REJECTED;
     }
 
+    /**
+     * رفض التقرير (المسار القائم PUT /{requestId}/reject): يُرفض كل ما لم يُقرَّر من القطع غير المدفوعة
+     * في الإصدار الحالي، مع حفظ ملاحظة العميل. لا ينهي الطلب ولا ينقله للتسليم.
+     */
     @Transactional
     public void reject(
             Integer requestId,
-            DeliveryRequestDto dto,
+            RejectReportDto dto,
             Customer customer
     ) {
-
-        CarServiceRequest request =
-                requestRepo.findById(requestId)
-                        .orElseThrow(() ->
-                                new ApiException("الطلب غير موجود"));
-
-        if (!request.getCustomer().getId().equals(customer.getId())) {
-            throw new ApiException("غير مصرح لك");
+        partApprovalService.rejectRemaining(requestId,
+                dto == null ? null : dto.getCustomerNote(), customer);
+        CarServiceRequest request = requestRepo.findById(requestId)
+                .orElseThrow(() -> new ApiException("الطلب غير موجود"));
+        socketService.send("/topic/report/" + requestId, getReport(requestId, customer));
+        if (request.getAssignedTechnician() != null && request.getAssignedTechnician().getUser() != null) {
+            notificationService.sendForRequest(
+                    request.getAssignedTechnician().getUser(),
+                    NotificationType.QUOTATION_UPDATED,
+                    NotificationCategory.QUOTATION,
+                    request,
+                    "تم رفض تقرير التسعير",
+                    "رفض العميل القطع غير المقرَّرة في تقرير الطلب #" + request.getOrderNumber(),
+                    "Pricing report rejected",
+                    "The customer rejected the undecided parts in the report of request #"
+                            + request.getOrderNumber(),
+                    null
+            );
         }
-
-        RequestApproval approval =
-                approvalRepo.findByRequest_Id(requestId)
-                        .orElseThrow(() ->
-                                new ApiException("لا يوجد تقرير"));
-
-        if (Boolean.TRUE.equals(approval.getApproved())) {
-            throw new ApiException("تمت معالجة التقرير مسبقاً");
-        }
-
-        approval.setApproved(false);
-        approval.setDecisionAt(LocalDateTime.now());
-
-        approvalRepo.save(approval);
-
-        if (dto.getDeliveryDate().isBefore(LocalDate.now())) {
-            throw new ApiException("لا يمكن اختيار تاريخ سابق");
-        }
-
-        if (dto.getDeliveryDate().getDayOfWeek() == DayOfWeek.FRIDAY) {
-            throw new ApiException("لا يمكن اختيار يوم الجمعة");
-        }
-
-        Location location =
-                locationRepository.findById(dto.getLocationId())
-                        .orElseThrow(() ->
-                                new ApiException("الموقع غير موجود"));
-
-        request.setDeliveryLocation(location);
-        request.setDeliveryDate(dto.getDeliveryDate());
-        request.setDeliveryTime(dto.getDeliveryTime());
-
-        request.setCustomerSelectedDelivery(true);
-
-        request.setCustomerStatus(CustomerRequestStatus.READY_FOR_DELIVERY);
-
-        request.setStaffStatus(StaffRequestStatus.DELIVERY_IN_PROGRESS);
-
-        request.setLastUpdated(LocalDateTime.now());
-
-        requestRepo.save(request);
-
-        socketService.send(
-                "/topic/current-orders/" +
-                        request.getCustomer()
-                                .getUser()
-                                .getId(),
-                carServiceRequestService.toCurrentDto(request)
-        );
-        socketService.send(
-                "/topic/past-orders/" +
-                        request.getCustomer()
-                        .getUser()
-                        .getId(),
-                carServiceRequestService.toHistoryDto(request)
-        );
-        socketService.send(
-                "/topic/availability",
-                appointmentService.getAllAvailability()
-        );
-
-        socketService.send(
-                "/topic/request/" +
-                        request.getId(),
-                carServiceRequestService.toDetailsDto(request)
-        );
-
-        socketService.send(
-                "/topic/report/" + requestId,
-                getReport(
-                        requestId,
-                        request.getCustomer()
-                )
-        );
-
-        notificationService.send(
-                request.getAssignedTechnician().getUser(),
-
-                NotificationType.QUOTATION_UPDATED,
-                NotificationCategory.QUOTATION,
-
-                "تم رفض تقرير التسعير",
-                "رفض العميل تقرير التسعير وحدد موعد استلام السيارة للطلب #"
-                        + request.getOrderNumber(),
-
-                NotificationActionType.OPEN_ENTITY,
-                NotificationEntityType.REQUEST,
-                request.getId().toString(),
-                NotificationSection.REQUESTS
-        );
     }
 
-
+    /**
+     * طلب تعديل (المسار القائم PUT /{requestId}/modify) — أُعيد بناؤه على دورات التسعير والتقارير:
+     * العميل لا ينشئ إصدارًا ولا يحسب أسعارًا؛ تُسجَّل قراراته لكل قطعة وطلب تعديل الكميات لموظف الصيانة.
+     */
     @Transactional
     public void requestModification(
             Integer requestId,
-            CustomerModifyReportDto dto
+            CustomerModifyReportDto dto,
+            Customer customer
     ) {
-
-        // ==========================================
-        // 1. الطلب
-        // ==========================================
-
-        CarServiceRequest request =
-                requestRepo.findById(requestId)
-                        .orElseThrow(() ->
-                                new ApiException("الطلب غير موجود"));
-
-
-        // ==========================================
-        // 2. Approval
-        // ==========================================
-
-        RequestApproval approval =
-                approvalRepo.findByRequest_Id(requestId)
-                        .orElseThrow(() ->
-                                new ApiException("لا يوجد تقرير"));
-
-
-        if (Boolean.TRUE.equals(approval.getApproved())) {
-            throw new ApiException("تم اعتماد التقرير");
-        }
-
-        if (Boolean.FALSE.equals(approval.getApproved())) {
-            throw new ApiException("تم رفض التقرير");
-        }
-
-
-        // ==========================================
-        // 3. التقرير الحالي الذي يراه العميل
-        // ==========================================
-
-        RequestReport oldReport =
-                reportRepo.findByRequest_IdAndLatestTrue(requestId)
-                        .orElseThrow(() ->
-                                new ApiException("التقرير غير موجود"));
-
-
-        // ==========================================
-        // 4. إغلاق التقرير القديم
-        // ==========================================
-
-        oldReport.setLatest(false);
-
-        reportRepo.save(oldReport);
-
-
-        // ==========================================
-        // 5. إنشاء التقرير الجديد
-        // ==========================================
-
-        RequestReport newReport =
-                new RequestReport();
-
-        newReport.setRequest(request);
-
-        /*
-         * نخلي CreatedBy نفس صاحب التقرير الأصلي
-         * لكن التقرير الجديد ليس تقرير التسعير الأصلي.
-         */
-        newReport.setCreatedBy(
-                oldReport.getCreatedBy()
-        );
-
-        newReport.setCreatedAt(
-                LocalDateTime.now()
-        );
-
-        newReport.setVersion(
-                oldReport.getVersion() + 1
-        );
-
-        newReport.setLatest(true);
-
-        newReport.setSent(false);
-
-        /*
-         * مهم إذا عندك هذا الـ enum.
-         *
-         * إذا كان عندك ReportVersionType مثل:
-         * PRICING / MODIFICATION
-         *
-         * استخدم:
-         */
-        newReport.setVersionType(
-                ReportVersionType.CUSTOMER_MODIFICATION
-        );
-
-        reportRepo.save(newReport);
-
-
-        // ==========================================
-        // 6. رقم التقرير
-        // ==========================================
-
-        newReport.setReportNumber(
-                "PR-" +
-                        String.format(
-                                "%06d",
-                                newReport.getId()
-                        )
-        );
-
-        reportRepo.save(newReport);
-
-
-        // ==========================================
-        // 7. قطع التقرير القديم
-        // ==========================================
-
-        List<RequestPart> oldParts =
-                partRepo.findByReport_Id(
-                        oldReport.getId()
-                );
-
-
-        if (dto.getParts() == null) {
-            throw new ApiException("يجب إرسال القطع");
-        }
-
-
-        Map<Integer, CustomerPartDto> selectedParts =
-                dto.getParts()
-                        .stream()
-                        .collect(Collectors.toMap(
-                                CustomerPartDto::getPartId,
-                                Function.identity(),
-                                (a, b) -> b
-                        ));
-
-
-        int totalPartsPrice = 0;
-        int totalLabor = 0;
-
-
-        // ==========================================
-        // 8. إنشاء Snapshot جديد للقطع
-        // ==========================================
-
-        for (RequestPart oldPart : oldParts) {
-
-            CustomerPartDto selected =
-                    selectedParts.get(
-                            oldPart.getId()
-                    );
-
-
-            // العميل حذف القطعة
-            if (selected == null ||
-                    selected.getQuantity() == null ||
-                    selected.getQuantity() <= 0) {
-
-                continue;
-            }
-
-
-            int quantity =
-                    selected.getQuantity();
-
-
-            int oldQuantity =
-                    oldPart.getQuantity() == null
-                            ? 1
-                            : oldPart.getQuantity();
-
-
-            int oldLabor =
-                    oldPart.getLaborCost() == null
-                            ? 0
-                            : oldPart.getLaborCost();
-
-
-            // ======================================
-            // حساب العمالة حسب الكمية الجديدة
-            // ======================================
-
-            int laborPerPiece =
-                    oldQuantity > 0
-                            ? oldLabor / oldQuantity
-                            : 0;
-
-
-            int newLabor =
-                    laborPerPiece * quantity;
-
-
-            // ======================================
-            // إنشاء نسخة جديدة
-            // ======================================
-
-            RequestPart newPart =
-                    new RequestPart();
-
-            newPart.setRequest(request);
-
-            newPart.setReport(newReport);
-
-            newPart.setName(
-                    oldPart.getName()
-            );
-
-            newPart.setType(
-                    oldPart.getType()
-            );
-
-            newPart.setQuantity(
-                    quantity
-            );
-
-            newPart.setNotes(
-                    oldPart.getNotes()
-            );
-
-            newPart.setFinalPrice(
-                    oldPart.getFinalPrice()
-            );
-
-            newPart.setLaborCost(
-                    newLabor
-            );
-
-            newPart.setPriced(
-                    oldPart.getPriced()
-            );
-
-            partRepo.save(newPart);
-
-
-            // ======================================
-            // الحساب
-            // ======================================
-
-            int partPrice =
-                    oldPart.getFinalPrice() == null
-                            ? 0
-                            : oldPart.getFinalPrice();
-
-
-            totalPartsPrice +=
-                    partPrice * quantity;
-
-
-            totalLabor +=
-                    newLabor;
-        }
-
-
-        // ==========================================
-        // 9. الحسابات المالية
-        // ==========================================
-
-        double subtotal =
-                totalPartsPrice + totalLabor;
-
-
-        double discount =
-                request.getDiscount() == null
-                        ? 0
-                        : request.getDiscount();
-
-
-        discount =
-                Math.min(
-                        discount,
-                        subtotal
-                );
-
-
-        double afterDiscount =
-                Math.max(
-                        subtotal - discount,
-                        0
-                );
-
-
-        double vat =
-                afterDiscount * 0.15;
-
-
-        double grandTotal =
-                afterDiscount + vat;
-
-
-        // ==========================================
-        // 10. تحديث الطلب
-        // ==========================================
-
-        request.setOriginalPrice(
-                (double) Math.round(subtotal)
-        );
-
-        request.setDiscount(
-                discount
-        );
-
-        request.setVatAmount(
-                vat
-        );
-
-        request.setFinalPrice(
-                (int) Math.round(grandTotal)
-        );
-
-
-        request.setPricingStatus(
-                PricingStatus.PRICED
-        );
-
-
-        request.setCustomerStatus(
-                CustomerRequestStatus.WAITING_APPROVAL
-        );
-
-
-        request.setStaffStatus(
-                StaffRequestStatus.REPORT_WRITING
-        );
-
-
-        request.setCurrentEmployee(
-                request.getAssignedTechnician()
-        );
-
-
-        request.setLastUpdated(
-                LocalDateTime.now()
-        );
-
-
-        requestRepo.save(request);
-
-
-        // ==========================================
-        // 11. إعادة ضبط Approval
-        // ==========================================
-
-        approval.setApproved(null);
-
-        approval.setDecisionAt(null);
-
-        approval.setCustomerNote(null);
-
-        approvalRepo.save(approval);
-
-
-        // ==========================================
-        // 12. إشعار العميل
-        // ==========================================
-
-        notificationService.send(
-                request.getCustomer().getUser(),
-
-                NotificationType.QUOTATION_UPDATED,
-                NotificationCategory.QUOTATION,
-
-                "تم تحديث تقرير التسعير",
-
-                "تم تحديث تقرير التسعير، يرجى مراجعته مرة أخرى.",
-
-                NotificationActionType.OPEN_ENTITY,
-                NotificationEntityType.REQUEST,
-                request.getId().toString(),
-                NotificationSection.REQUESTS
-        );
-
-
-        // ==========================================
-        // 13. إرسال التقرير الجديد للواجهة
-        // ==========================================
-
-        socketService.send(
-                "/topic/report/" + requestId,
-                getReport(
-                        requestId,
-                        request.getCustomer()
-                )
-        );
-        socketService.send(
-                "/topic/request/" +
-                        request.getId(),
-                carServiceRequestService.toDetailsDto(request)
-        );
+        partApprovalService.requestModification(requestId, dto, customer);
+        CarServiceRequest request = requestRepo.findById(requestId)
+                .orElseThrow(() -> new ApiException("الطلب غير موجود"));
+        socketService.send("/topic/report/" + requestId, getReport(requestId, customer));
+        socketService.send("/topic/request/" + requestId, carServiceRequestService.toDetailsDto(request));
     }
 
 
@@ -1130,17 +956,20 @@ import java.util.stream.Collectors;
                 + request.getOrderNumber()
                 : "قام العميل بحجز موعد تسليم السيارة للطلب #"
                 + request.getOrderNumber();
+        String bodyEn = warrantyReceiving
+                ? "The customer booked a warranty car pickup appointment for request #" + request.getOrderNumber()
+                : "The customer booked a car delivery appointment for request #" + request.getOrderNumber();
 
-        notificationService.send(
+        notificationService.sendForRequest(
                 request.getCurrentEmployee().getUser(),
                 NotificationType.APPOINTMENT_CONFIRMED,
                 NotificationCategory.APPOINTMENT,
+                request,
                 "تم حجز موعد",
                 body,
-                NotificationActionType.OPEN_ENTITY,
-                NotificationEntityType.REQUEST,
-                request.getId().toString(),
-                NotificationSection.REQUESTS
+                "Appointment booked",
+                bodyEn,
+                (warrantyReceiving ? "WARRANTY_PICKUP_BOOKED:" : "DELIVERY_BOOKED:") + request.getId()
         );
     }
 

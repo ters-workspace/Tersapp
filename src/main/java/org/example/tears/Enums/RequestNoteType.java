@@ -3,5 +3,6 @@ package org.example.tears.Enums;
 public enum RequestNoteType {
 
     CUSTOMER,
-    EMPLOYEE
+    EMPLOYEE,
+    ADMIN
 }

@@ -125,14 +125,16 @@ public class WalletController {
         );
     }
 
+    // couponCode اختياري: كوبون دفعة التقرير يُطبَّق قبل الخصم من المحفظة
     @PostMapping("/final/{requestId}")
     public ResponseEntity<RequestResponseDto> payFinalWithWallet(
             HttpServletRequest request,
-            @PathVariable Integer requestId
+            @PathVariable Integer requestId,
+            @RequestParam(required = false) String couponCode
     ) {
 
         return ResponseEntity.ok(
-                paymentIntentService.payFinalWithWallet(requestId, request)
+                paymentIntentService.payFinalWithWallet(requestId, couponCode, request)
         );
     }
 }

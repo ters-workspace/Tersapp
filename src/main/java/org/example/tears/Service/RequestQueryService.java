@@ -13,7 +13,6 @@ import org.example.tears.Model.Employee;
 import org.example.tears.Model.WarrantyRequest;
 import org.example.tears.OutDTO.EmployeeRequestDetailsDto;
 import org.example.tears.Repository.CarServiceRequestRepository;
-import org.example.tears.Repository.RequestImageRepository;
 import org.example.tears.Repository.WarrantyRepository;
 import org.example.tears.Repository.WarrantyStatusHistoryRepository;
 import org.springframework.stereotype.Service;
@@ -26,7 +25,6 @@ import java.util.List;
 public class RequestQueryService {
 
     private final CarServiceRequestRepository requestRepo;
-    private final RequestImageRepository imageRepo;
     private final RequestMapper requestMapper;
     private final WarrantyRepository warrantyRepo;
     private final WarrantyStatusHistoryRepository warrantyHistoryRepos;
@@ -223,32 +221,6 @@ public class RequestQueryService {
             dto.setWarrantyRequest(false);
         }
 
-
-        dto.setImages(
-                imageRepo.findByRequest_Id(requestId)
-                        .stream()
-                        .map(img -> {
-
-                            RequestImageDto imageDto =
-                                    new RequestImageDto();
-
-                            imageDto.setId(img.getId());
-                            imageDto.setImageUrl(img.getImageUrl());
-
-                            if (img.getUploadedAtStatus() != null) {
-                                imageDto.setStatus(
-                                        img.getUploadedAtStatus().name()
-                                );
-                            }
-
-                            imageDto.setUploadedAt(
-                                    img.getUploadedAt()
-                            );
-
-                            return imageDto;
-                        })
-                        .toList()
-        );
         return dto;
     }
 

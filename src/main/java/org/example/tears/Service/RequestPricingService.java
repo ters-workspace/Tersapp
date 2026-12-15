@@ -2,6 +2,7 @@ package org.example.tears.Service;
 
 import org.example.tears.Enums.*;
 import org.example.tears.Mapper.PricingRequestMapper;
+import org.example.tears.Mapper.RequestMapper;
 import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.example.tears.Api.ApiException;
@@ -43,20 +44,45 @@ public class RequestPricingService {
     private final SocketService socketService;
     private final CarServiceRequestService carServiceRequestService;
     private final PricingRequestMapper pricingRequestMapper;
+    private final RequestMapper requestMapper;
+    private final RepairCycleService cycleService;
+    private final PricingCycleRepository cycleRepo;
+    // حقن بالحقل حتى لا يتغير المُنشئ المستخدم في الاختبارات
+    @org.springframework.beans.factory.annotation.Autowired
+    private org.example.tears.Repository.PurchaseTaskRepository purchaseTaskRepo;
+
+    // =========================================================
+    // موظف التسعير مسؤول عن تسعير القطع فقط:
+    // بدء التسعير -> إدخال سعر الوحدة -> إنهاء التسعير وإعادة الطلب لموظف الصيانة.
+    // لا ينشئ تقريرًا ولا يرسل شيئًا للعميل.
+    // =========================================================
 
     @Transactional
     public void startPricing(Integer requestId, Employee employee){
 
-        CarServiceRequest request = requestRepo.findById(requestId)
+        CarServiceRequest request = requestRepo.findByIdForUpdate(requestId)
                 .orElseThrow(() -> new ApiException("الطلب غير موجود"));
 
-        if(request.getAssignedPricingEmployee() == null ||
-                !request.getAssignedPricingEmployee().getId().equals(employee.getId())){
-            throw new ApiException("الطلب غير مسند لك");
+        assertAssignedPricer(request, employee);
+
+        if (request.getStaffStatus() != StaffRequestStatus.PRICING
+                || (request.getPricingStatus() != PricingStatus.NEW
+                    && request.getPricingStatus() != PricingStatus.PRICING)) {
+            throw new ApiException("الطلب ليس بانتظار التسعير");
         }
 
+        LocalDateTime now = LocalDateTime.now();
         request.setPricingStatus(PricingStatus.PRICING);
-        request.setPricingAt(LocalDateTime.now());
+        request.setPricingAt(now);
+        request.setLastUpdated(now);
+
+        cycleService.currentCycle(requestId).ifPresent(cycle -> {
+            if (cycle.getStatus() == PricingCycleStatus.SENT) {
+                cycle.setStatus(PricingCycleStatus.IN_PROGRESS);
+                cycle.setStartedAt(now);
+                cycleRepo.save(cycle);
+            }
+        });
 
         requestRepo.save(request);
 
@@ -65,6 +91,10 @@ public class RequestPricingService {
                         request.getId(),
 
                 pricingRequestMapper.toPricingDetailsDto(request)
+        );
+        socketService.send(
+                "/topic/employee-request-details/" + request.getId(),
+                requestMapper.toEmployeeDetailsDto(request)
         );
     }
 
@@ -75,41 +105,58 @@ public class RequestPricingService {
             Employee pricingEmployee
     ) {
 
-        CarServiceRequest request = requestRepo.findById(requestId)
+        CarServiceRequest request = requestRepo.findByIdForUpdate(requestId)
                 .orElseThrow(() -> new ApiException("الطلب غير موجود"));
 
-        if (request.getAssignedPricingEmployee() == null ||
-                !request.getAssignedPricingEmployee().getId().equals(pricingEmployee.getId())) {
+        assertAssignedPricer(request, pricingEmployee);
 
-            throw new ApiException("الطلب غير مسند لك");
-        }
-
-        if (request.getPricingStatus() != PricingStatus.PRICING) {
+        if (request.getStaffStatus() != StaffRequestStatus.PRICING
+                || request.getPricingStatus() != PricingStatus.PRICING) {
             throw new ApiException("يجب بدء التسعير أولاً");
         }
 
-        int totalPartsPrice = 0;
-        int totalLabor = 0;
+        if (dto == null || dto.getParts() == null || dto.getParts().isEmpty()) {
+            throw new ApiException("يجب إرسال سعر قطعة واحدة على الأقل");
+        }
+
+        for (PricingPartDto item : dto.getParts()) {
+            if (item.getPartId() == null) {
+                throw new ApiException("رقم القطعة مطلوب");
+            }
+            if (item.getFinalPrice() == null || item.getFinalPrice() < 0) {
+                throw new ApiException("سعر القطعة غير صحيح");
+            }
+        }
 
         for (PricingPartDto item : dto.getParts()) {
 
             RequestPart part = partRepo.findById(item.getPartId())
                     .orElseThrow(() -> new ApiException("القطعة غير موجودة"));
 
-            if (!part.getRequest().getId().equals(requestId)) {
+            if (part.getRequest() == null || !part.getRequest().getId().equals(requestId)) {
                 throw new ApiException("القطعة لا تتبع هذا الطلب");
             }
+            if (part.getReport() != null) {
+                throw new ApiException("لا يمكن تسعير نسخة محفوظة في تقرير سابق");
+            }
+            if (cycleService.isPartPaid(part)) {
+                // قطعة مدفوعة في دورة سابقة: سعرها ثابت، لا تُعاد تسعيرها
+                if (item.getFinalPrice().equals(part.getFinalPrice())) {
+                    continue;
+                }
+                throw new ApiException("القطعة \"" + part.getName() + "\" مدفوعة؛ لا يمكن تغيير سعرها");
+            }
 
+            String before = RepairCycleService.describe(part);
+
+            // التسعير فقط: لا يغيّر الاسم أو الكمية أو الأجور
             part.setFinalPrice(item.getFinalPrice());
             part.setPriced(true);
 
             partRepo.save(part);
-
-            totalPartsPrice += item.getFinalPrice() * part.getQuantity();
-            totalLabor += part.getLaborCost();
+            cycleService.recordPartChange(request, part.getId(), PartChangeAction.PRICED,
+                    pricingEmployee, before, RepairCycleService.describe(part));
         }
-
-        request.setFinalPrice(totalPartsPrice + totalLabor);
 
         request.setLastUpdated(LocalDateTime.now());
 
@@ -120,6 +167,10 @@ public class RequestPricingService {
 
                 pricingRequestMapper.toPricingDetailsDto(request)
         );
+        socketService.send(
+                "/topic/employee-request-details/" + request.getId(),
+                requestMapper.toEmployeeDetailsDto(request)
+        );
     }
 
     @Transactional
@@ -129,345 +180,97 @@ public class RequestPricingService {
     ) {
 
         CarServiceRequest request =
-                requestRepo.findById(requestId)
+                requestRepo.findByIdForUpdate(requestId)
                         .orElseThrow(() ->
                                 new ApiException("الطلب غير موجود"));
 
-        if (request.getAssignedPricingEmployee() == null ||
-                !request.getAssignedPricingEmployee()
-                        .getId()
-                        .equals(pricingEmployee.getId())) {
+        assertAssignedPricer(request, pricingEmployee);
 
-            throw new ApiException("الطلب غير مسند لك");
-        }
-
-        if (request.getPricingStatus() != PricingStatus.PRICING) {
+        if (request.getStaffStatus() != StaffRequestStatus.PRICING
+                || request.getPricingStatus() != PricingStatus.PRICING) {
             throw new ApiException("الطلب ليس في مرحلة التسعير");
         }
 
-        List<RequestPart> parts =
-                partRepo.findByRequestId(requestId);
+        List<RequestPart> parts = cycleService.workingParts(requestId);
 
         if (parts.isEmpty()) {
             throw new ApiException("لا توجد قطع في الطلب");
         }
 
-        boolean allPriced =
-                parts.stream()
-                        .allMatch(part ->
-                                Boolean.TRUE.equals(part.getPriced())
-                        );
+        boolean allPriced = parts.stream()
+                .allMatch(part -> Boolean.TRUE.equals(part.getPriced())
+                        && part.getFinalPrice() != null);
 
         if (!allPriced) {
-            throw new ApiException(
-                    "يجب تسعير جميع القطع أولاً"
-            );
+            throw new ApiException("يجب تسعير جميع القطع أولاً");
         }
 
-        /*
-         * ==========================================
-         * حساب التقرير
-         * ==========================================
-         */
+        // الحسابات الحالية للطلب (تُثبَّت في التقرير عند إنشائه من موظف الصيانة)
+        RepairCycleService.Totals totals = cycleService.calculateTotals(request, parts);
+        request.setOriginalPrice(totals.subtotal());
+        request.setDiscount(totals.discount());
+        request.setVatAmount(totals.vat());
+        request.setFinalPrice((int) Math.round(totals.grandTotal()));
+        request.setCouponValid(totals.couponApplied());
 
-        double totalPartsPrice = 0;
-        double totalLabor = 0;
+        LocalDateTime now = LocalDateTime.now();
+        StaffRequestStatus previousStatus = request.getStaffStatus();
 
-        for (RequestPart part : parts) {
+        request.setPricingStatus(PricingStatus.PRICED);
+        request.setPricingCompletedAt(now);
 
-            int price =
-                    part.getFinalPrice() == null
-                            ? 0
-                            : part.getFinalPrice();
+        // يعود الطلب لموظف الصيانة بحالة إرفاق التقرير
+        request.setCurrentEmployee(request.getAssignedTechnician());
+        request.setStaffStatus(StaffRequestStatus.REPORT_WRITING);
+        request.setLastUpdated(now);
 
-            int quantity =
-                    part.getQuantity() == null
-                            ? 0
-                            : part.getQuantity();
-
-            int labor =
-                    part.getLaborCost() == null
-                            ? 0
-                            : part.getLaborCost();
-
-            totalPartsPrice +=
-                    (double) price * quantity;
-
-            totalLabor += labor;
-        }
-
-        double subtotal =
-                totalPartsPrice + totalLabor;
-
-        /*
-         * ==========================================
-         * الخصم
-         * ==========================================
-         */
-
-        double discount = 0;
-
-        Coupon coupon = request.getCoupon();
-
-        if (coupon != null) {
-
-            if (coupon.getDiscountPercentage() != null) {
-
-                discount =
-                        subtotal *
-                                coupon.getDiscountPercentage()
-                                / 100.0;
-
-                if (coupon.getMaxDiscountAmount() != null) {
-
-                    discount =
-                            Math.min(
-                                    discount,
-                                    coupon.getMaxDiscountAmount()
-                            );
-                }
-            }
-
-            if (coupon.getFixedDiscount() != null) {
-
-                discount +=
-                        coupon.getFixedDiscount();
-            }
-
-            discount =
-                    Math.min(discount, subtotal);
-        }
-
-        /*
-         * ==========================================
-         * بعد الخصم
-         * ==========================================
-         */
-
-        double afterDiscount =
-                Math.max(
-                        subtotal - discount,
-                        0
-                );
-
-        /*
-         * ==========================================
-         * VAT
-         * ==========================================
-         */
-
-        double vatAmount =
-                afterDiscount * 0.15;
-
-        /*
-         * ==========================================
-         * النهائي
-         * ==========================================
-         */
-
-        double grandTotal =
-                afterDiscount + vatAmount;
-
-        /*
-         * حفظ الحسابات في الطلب
-         */
-
-        request.setOriginalPrice(
-                round(subtotal)
-        );
-
-        request.setDiscount(
-                round(discount)
-        );
-
-        request.setVatAmount(
-                round(vatAmount)
-        );
-
-        request.setFinalPrice(
-                (int) Math.round(grandTotal)
-        );
-
-        request.setCouponValid(
-                coupon != null
-        );
-
-        request.setPricingStatus(
-                PricingStatus.PRICED
-        );
-
-        request.setPricingCompletedAt(
-                LocalDateTime.now()
-        );
-
-        saveHistory(
-                request,
-                pricingEmployee.getId()
-        );
-
-        /*
-         * ==========================================
-         * إغلاق التقرير السابق
-         * ==========================================
-         */
-
-        RequestReport oldReport =
-                reportRepo.findByRequest_IdAndLatestTrue(requestId)
-                        .orElse(null);
-
-        int version = 1;
-
-        if (oldReport != null) {
-
-            oldReport.setLatest(false);
-
-            reportRepo.save(oldReport);
-
-            version =
-                    oldReport.getVersion() + 1;
-        }
-
-        /*
-         * ==========================================
-         * إنشاء التقرير
-         * ==========================================
-         */
-
-        RequestReport report =
-                new RequestReport();
-
-        report.setRequest(request);
-        report.setCreatedBy(pricingEmployee);
-        report.setCreatedAt(LocalDateTime.now());
-        report.setVersion(version);
-        report.setLatest(true);
-        report.setSent(false);
-
-        report.setVersionType(
-                ReportVersionType.PRICING
-        );
-
-        reportRepo.save(report);
-
-        /*
-         * بعد الحفظ نولد رقم التقرير
-         */
-
-        report.setReportNumber(
-                "PR-" +
-                        String.format(
-                                "%06d",
-                                report.getId()
-                        )
-        );
-
-        reportRepo.save(report);
-
-        /*
-         * ==========================================
-         * Snapshot للقطع
-         * ==========================================
-         */
-
-        clonePartsToReport(
-                request,
-                report
-        );
-
-        /*
-         * ==========================================
-         * تحديث حالة الطلب
-         * ==========================================
-         */
-
-        request.setCurrentEmployee(
-                request.getAssignedTechnician()
-        );
-
-        request.setStaffStatus(
-                StaffRequestStatus.REPORT_WRITING
-        );
-
-        request.setReportWrittenAt(
-                LocalDateTime.now()
-        );
-
-        request.setLastUpdated(
-                LocalDateTime.now()
-        );
+        cycleService.currentCycle(requestId).ifPresent(cycle -> {
+            cycle.setStatus(PricingCycleStatus.PRICED);
+            if (cycle.getStartedAt() == null) cycle.setStartedAt(now);
+            cycle.setPricedAt(now);
+            cycleRepo.save(cycle);
+        });
 
         requestRepo.save(request);
 
-        socketService.send(
-                "/topic/current-orders/" +
-                        request.getCustomer()
-                                .getUser()
-                                .getId(),
-                carServiceRequestService.toCurrentDto(request)
-        );
-        socketService.send(
-                "/topic/request/" +
-                        request.getId(),
-                carServiceRequestService.toDetailsDto(request)
-        );
+        saveHistory(request, pricingEmployee.getId(), previousStatus);
+
         socketService.send(
                 "/topic/pricing-request-details/" +
                         request.getId(),
 
                 pricingRequestMapper.toPricingDetailsDto(request)
         );
-
-        /*
-         * ==========================================
-         * Approval
-         * ==========================================
-         */
-
-        RequestApproval approval =
-                approvalRepo.findByRequest_Id(requestId)
-                        .orElse(null);
-
-        if (approval == null) {
-
-            approval =
-                    new RequestApproval();
-
-            approval.setRequest(request);
-        }
-
-        approval.setApproved(null);
-        approval.setDecisionAt(null);
-        approval.setCustomerNote(null);
-
-        approvalRepo.save(approval);
-
-        /*
-         * ==========================================
-         * Notification
-         * ==========================================
-         */
-
-        notificationService.send(
-                request.getCustomer().getUser(),
-
-                NotificationType.QUOTATION_CREATED,
-                NotificationCategory.QUOTATION,
-
-                "تم تجهيز تقرير التسعير",
-
-                "تم تجهيز تقرير التسعير للطلب #"
-                        + request.getOrderNumber()
-                        + "، يرجى مراجعته.",
-
-                NotificationActionType.OPEN_ENTITY,
-                NotificationEntityType.REQUEST,
-                request.getId().toString(),
-                NotificationSection.REQUESTS
+        socketService.send(
+                "/topic/employee-request-details/" + request.getId(),
+                requestMapper.toEmployeeDetailsDto(request)
         );
+
+        Employee technician = request.getAssignedTechnician();
+        if (technician != null && technician.getUser() != null) {
+            notificationService.sendForRequest(
+                    technician.getUser(),
+                    NotificationType.REQUEST_STATUS_CHANGED,
+                    NotificationCategory.REQUEST,
+                    request,
+                    "اكتمل تسعير القطع",
+                    "اكتمل تسعير قطع الطلب #" + request.getOrderNumber()
+                            + "، يرجى مراجعة القطع والأسعار وإرفاق التقرير.",
+                    "Parts pricing completed",
+                    "Pricing of the parts of request #" + request.getOrderNumber()
+                            + " is complete. Please review the parts and prices and attach the report.",
+                    null
+            );
+        }
     }
 
-    private double round(double value) {
-        return Math.round(value * 100.0) / 100.0;
+    private void assertAssignedPricer(CarServiceRequest request, Employee employee) {
+        if (employee == null
+                || employee.getEmployeeRole() != EmployeeRole.PRICING
+                || request.getAssignedPricingEmployee() == null
+                || !request.getAssignedPricingEmployee().getId().equals(employee.getId())) {
+            throw new ApiException("الطلب غير مسند لك");
+        }
     }
 
     public ResponseEntity<byte[]> downloadPricingReport(
@@ -481,6 +284,20 @@ public class RequestPricingService {
         return generatePdf(report);
     }
 
+
+    /** تقرير الموافقة: التقرير الذي اعتمده العميل وأُرسلت قطعه لموظف التسعير للشراء. */
+    public ResponseEntity<byte[]> downloadApprovalReport(
+            Integer requestId,
+            Employee employee
+    ) throws Exception {
+        CarServiceRequest request = requestRepo.findById(requestId)
+                .orElseThrow(() -> new ApiException("الطلب غير موجود"));
+        assertAssignedPricer(request, employee);
+        RequestReport report = purchaseTaskRepo.findTopByRequest_IdOrderBySentAtDescIdDesc(requestId)
+                .map(org.example.tears.Model.PurchaseTask::getReport)
+                .orElseThrow(() -> new ApiException("لا يوجد تقرير موافقة لهذا الطلب بعد"));
+        return generatePdf(report);
+    }
 
     public ResponseEntity<byte[]> generatePdf(
             RequestReport report
@@ -555,10 +372,7 @@ public class RequestPricingService {
             // LABOR
             // -------------------------
 
-            double labor =
-                    part.getLaborCost() == null
-                            ? 0
-                            : part.getLaborCost();
+            double labor = LaborCostPolicy.laborTotal(part);
 
 
             // -------------------------
@@ -1188,20 +1002,75 @@ public class RequestPricingService {
                         employee
                 );
 
-        // ==========================================
-        // جلب Snapshot القطع الخاصة بهذا التقرير
-        // ==========================================
+        return buildEmployeeReportPreview(request, report);
+    }
 
-        List<RequestPart> parts =
-                partRepo.findByReport_Id(
-                        report.getId()
-                );
+    public ReportPreviewDto getEmpReportByReportId(
+            Integer reportId,
+            Employee employee
+    ) {
+        RequestReport report = reportRepo.findById(reportId)
+                .orElseThrow(() -> new ApiException("التقرير غير موجود"));
+        CarServiceRequest request = report.getRequest();
+        if (request == null || !canEmployeeReadReport(employee, report, request)) {
+            throw new ApiException("غير مصرح لك");
+        }
+        return buildEmployeeReportPreview(request, report);
+    }
+
+    public ResponseEntity<byte[]> downloadEmployeeReport(
+            Integer reportId,
+            Employee employee
+    ) throws Exception {
+        RequestReport report = reportRepo.findById(reportId)
+                .orElseThrow(() -> new ApiException("التقرير غير موجود"));
+        if (report.getRequest() == null
+                || !canEmployeeReadReport(employee, report, report.getRequest())) {
+            throw new ApiException("غير مصرح لك");
+        }
+        return generatePdf(report);
+    }
+
+    private boolean canEmployeeReadReport(
+            Employee employee,
+            RequestReport report,
+            CarServiceRequest request
+    ) {
+        if (employee == null || employee.getId() == null) return false;
+        if (employee.getEmployeeRole() == EmployeeRole.PRICING) {
+            return request.getAssignedPricingEmployee() != null
+                    && employee.getId().equals(request.getAssignedPricingEmployee().getId());
+        }
+        return (request.getAssignedTechnician() != null
+                    && employee.getId().equals(request.getAssignedTechnician().getId()))
+                || (report.getCreatedBy() != null
+                    && employee.getId().equals(report.getCreatedBy().getId()));
+    }
+
+    private ReportPreviewDto buildEmployeeReportPreview(
+            CarServiceRequest request,
+            RequestReport report
+    ) {
+        List<RequestPart> parts = partRepo.findByReport_Id(report.getId());
         ReportPreviewDto dto =
                 new ReportPreviewDto();
 
         dto.setRequestId(
                 request.getId()
         );
+        dto.setReportId(report.getId());
+        dto.setReportNumber(report.getReportNumber());
+        dto.setVersion(report.getVersion());
+        dto.setVersionType(report.getVersionType());
+        dto.setReportDate(report.getCreatedAt());
+        String reportName = report.getVersionType() == ReportVersionType.PRICING
+                ? "تقرير التسعير"
+                : report.getVersionType() == ReportVersionType.CUSTOMER_MODIFICATION
+                ? "التقرير المعدل" : "تقرير الصيانة";
+        dto.setReportName(report.getVersion() == null ? reportName
+                : reportName + " - الإصدار " + report.getVersion());
+        dto.setFileUrl("/api/v1/tears/employee/requests/reports/"
+                + report.getId() + "/download");
 
         dto.setOrderNumber(
                 request.getOrderNumber()
@@ -1228,12 +1097,15 @@ public class RequestPricingService {
                         .name()
         );
 
-        approvalRepo.findByRequest_Id(requestId)
-                .ifPresent(
-                        a -> dto.setCustomerApproved(
-                                a.getApproved()
-                        )
-                );
+        approvalRepo.findByReport_Id(report.getId())
+                .ifPresentOrElse(a -> {
+                    dto.setCustomerApproved(a.getApproved());
+                    dto.setReportStatus(a.getApproved() == null
+                            ? CustomerReportStatus.PENDING
+                            : a.getApproved()
+                                    ? CustomerReportStatus.APPROVED
+                                    : CustomerReportStatus.REJECTED);
+                }, () -> dto.setReportStatus(CustomerReportStatus.PENDING));
 
         List<CustomerReportPartDto> list =
                 new ArrayList<>();
@@ -1280,10 +1152,7 @@ public class RequestPricingService {
                             ? 0
                             : part.getQuantity();
 
-            int labor =
-                    part.getLaborCost() == null
-                            ? 0
-                            : part.getLaborCost();
+            int labor = LaborCostPolicy.laborTotal(part);
 
             int partsCost =
                     partPrice * quantity;
@@ -1375,88 +1244,82 @@ public class RequestPricingService {
             CarServiceRequest request,
             RequestReport report
     ) {
-
-        List<RequestPart> currentParts =
-                partRepo.findByRequestId(request.getId());
-
-        for (RequestPart oldPart : currentParts) {
-
-            RequestPart copy = new RequestPart();
-
-            copy.setRequest(request);
-            copy.setReport(report);
-
-            copy.setName(
-                    oldPart.getName()
-            );
-
-            copy.setType(
-                    oldPart.getType()
-            );
-
-            copy.setQuantity(
-                    oldPart.getQuantity()
-            );
-
-            copy.setNotes(
-                    oldPart.getNotes()
-            );
-
-            copy.setFinalPrice(
-                    oldPart.getFinalPrice()
-            );
-
-            copy.setLaborCost(
-                    oldPart.getLaborCost()
-            );
-
-            copy.setPriced(
-                    oldPart.getPriced()
-            );
-
-            partRepo.save(copy);
-        }
+        cycleService.snapshotParts(request, report);
     }
 
 
-    private RequestReport getAccessibleReport(
+    RequestReport getAccessibleReport(
             Integer requestId,
             Employee employee
     ) {
 
-        if (employee.getEmployeeRole() == EmployeeRole.PRICING) {
-
-            return reportRepo
-                    .findTopByRequest_IdAndCreatedBy_IdAndVersionTypeOrderByVersionDesc(
-                            requestId,
-                            employee.getId(),
-                            ReportVersionType.PRICING
-                    )
-                    .orElseThrow(() ->
-                            new ApiException(
-                                    "لا يوجد تقرير تسعير لهذا الموظف"
-                            )
-                    );
+        if (employee == null || employee.getId() == null) {
+            throw new ApiException("غير مصرح لك");
         }
 
-        return reportRepo
+        CarServiceRequest request = requestRepo.findById(requestId)
+                .orElseThrow(() -> new ApiException("الطلب غير موجود"));
+
+        if (employee.getEmployeeRole() == EmployeeRole.PRICING) {
+
+            if (request.getAssignedPricingEmployee() == null
+                    || !employee.getId().equals(request.getAssignedPricingEmployee().getId())) {
+                throw new ApiException("الطلب غير مسند لك");
+            }
+
+            // التقارير الجديدة ينشئها موظف الصيانة وترتبط بدورة التسعير؛
+            // التقارير القديمة أنشأها موظف التسعير نفسه.
+            RequestReport report = reportRepo
+                    .findTopByRequest_IdAndPricingCycle_PricingEmployee_IdOrderByVersionDesc(
+                            requestId,
+                            employee.getId()
+                    )
+                    .or(() -> reportRepo
+                            .findTopByRequest_IdAndCreatedBy_IdAndVersionTypeOrderByVersionDesc(
+                                    requestId,
+                                    employee.getId(),
+                                    ReportVersionType.PRICING
+                            ))
+                    .orElseThrow(() ->
+                            new ApiException(
+                                    "لا يوجد تقرير لدورة تسعير هذا الموظف"
+                            )
+                    );
+            if (report.getRequest() == null || !requestId.equals(report.getRequest().getId())) {
+                throw new ApiException("غير مصرح لك");
+            }
+            return report;
+        }
+
+        RequestReport report = reportRepo
                 .findByRequest_IdAndLatestTrue(requestId)
                 .orElseThrow(() ->
                         new ApiException(
                                 "لا يوجد تقرير"
                         )
                 );
+
+        boolean assignedTechnician = request.getAssignedTechnician() != null
+                && employee.getId().equals(request.getAssignedTechnician().getId());
+        boolean reportAuthor = report.getCreatedBy() != null
+                && employee.getId().equals(report.getCreatedBy().getId());
+        if (!assignedTechnician && !reportAuthor) {
+            throw new ApiException("غير مصرح لك");
+        }
+        return report;
     }
 
 
     private void saveHistory(
             CarServiceRequest req,
-            Integer empId
+            Integer empId,
+            StaffRequestStatus previousStatus
     ) {
 
         RequestStatusHistory h = new RequestStatusHistory();
 
         h.setRequest(req);
+        h.setPreviousStaffStatus(previousStatus);
         h.setStaffStatus(req.getStaffStatus());
         h.setCustomerStatus(req.getCustomerStatus());
         h.setPricingStatus(req.getPricingStatus());

@@ -29,19 +29,19 @@ public class PaymentIntentController {
     }
 
     @PostMapping("/moyasar/callback")
-    public ResponseEntity<RequestResponseDto> moyasarCallback(
+    public ResponseEntity<String> moyasarCallback(
             @RequestBody Map<String, Object> payload
     ) {
-        return ResponseEntity.ok(
-                paymentIntentService.handleInvoiceCallback(payload)
-        );
+        paymentIntentService.handleInvoiceCallback(payload);
+        return ResponseEntity.ok("OK");
     }
     @GetMapping("/intent/{paymentIntentId}/result")
     public ResponseEntity<RequestResponseDto> getPaymentResult(
-            @PathVariable Integer paymentIntentId
+            @PathVariable Integer paymentIntentId,
+            HttpServletRequest request
     ) {
         return ResponseEntity.ok(
-                paymentIntentService.getPaymentResult(paymentIntentId)
+                paymentIntentService.getPaymentResult(paymentIntentId, request)
         );
     }
 
@@ -58,21 +58,24 @@ public class PaymentIntentController {
     @PostMapping("/requests/{requestId}/final-payment")
     public CheckoutResponse createFinalPayment(
             @PathVariable Integer requestId,
+            @RequestParam(required = false) String couponCode,
             HttpServletRequest request
     ) {
 
+        // couponCode اختياري (كوبون دفعة التقرير)؛ المبلغ يحسبه الخادم دائمًا
         return paymentIntentService.createFinalCheckout(
                 requestId,
+                couponCode,
                 request
         );
     }
 
     @PostMapping("/final/callback")
-    public RequestResponseDto finalPaymentCallback(
+    public ResponseEntity<String> finalPaymentCallback(
             @RequestBody Map<String,Object> payload
     ){
-
-        return paymentIntentService.handleFinalInvoiceCallback(payload);
+        paymentIntentService.handleFinalInvoiceCallback(payload);
+        return ResponseEntity.ok("OK");
 
     }
 
@@ -90,18 +93,20 @@ public class PaymentIntentController {
 
     @PostMapping("/mobile/confirm")
     public ResponseEntity<ConfirmMobilePaymentResponse> confirmMobilePayment(
-            @RequestBody ConfirmMobilePaymentRequest request
+            @RequestBody ConfirmMobilePaymentRequest dto,
+            HttpServletRequest request
     ) {
 
         return ResponseEntity.ok(
-                paymentIntentService.confirmMobilePayment(request)
+                paymentIntentService.confirmMobilePayment(dto, request)
         );
 
     }
 
     @PostMapping("/webhook")
     public ResponseEntity<String> webhook(
-            @RequestHeader("X-Moyasar-Token") String token,
+            // Moyasar يرسل secret_token داخل الجسم؛ الترويسة اختيارية للتوافق مع الاستخدام السابق
+            @RequestHeader(value = "X-Moyasar-Token", required = false) String token,
             @RequestBody String body
     ) {
         paymentIntentService.handleWebhook(token, body);
@@ -110,11 +115,12 @@ public class PaymentIntentController {
 
     @PostMapping("/mobile/final/confirm")
     public ResponseEntity<ConfirmFinalMobilePaymentResponse> confirmFinalMobilePayment(
-            @RequestBody ConfirmMobilePaymentRequest dto
+            @RequestBody ConfirmMobilePaymentRequest dto,
+            HttpServletRequest request
     ) {
 
         ConfirmFinalMobilePaymentResponse response =
-                paymentIntentService.confirmFinalMobilePayment(dto);
+                paymentIntentService.confirmFinalMobilePayment(dto, request);
 
 
         return ResponseEntity.ok(response);
@@ -124,12 +130,16 @@ public class PaymentIntentController {
     @PostMapping("/mobile/final/prepare/{requestId}")
     public ResponseEntity<FinalMobilePaymentResponse> prepareFinalMobilePayment(
             @PathVariable Integer requestId,
+            @RequestParam(required = false) String couponCode,
             HttpServletRequest request
     ) {
 
+        // couponCode اختياري: المبلغ المرسل لـ Moyasar هو المبلغ بعد خصم الكوبون؛
+        // كوبون يغطي المبلغ كاملًا يعيد status=PAID دون فتح بوابة الدفع
         FinalMobilePaymentResponse response =
                 paymentIntentService.prepareFinalMobilePayment(
                         requestId,
+                        couponCode,
                         request
                 );
 
