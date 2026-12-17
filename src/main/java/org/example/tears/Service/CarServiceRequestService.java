@@ -792,9 +792,11 @@ public class CarServiceRequestService {
                 requestMapper.mapRequestState(req)
         );
 
+        // Double.valueOf keeps both branches as Double: with a primitive double branch the
+        // ternary would unbox a null estimatedPrice and throw NullPointerException.
         dto.setTotalPrice(
                 req.getFinalPrice() != null
-                        ? req.getFinalPrice().doubleValue()
+                        ? Double.valueOf(req.getFinalPrice())
                         : req.getEstimatedPrice()
         );
 
@@ -813,8 +815,7 @@ public class CarServiceRequestService {
         // ==========================================
 
         dto.setEmployeeReportReceived(
-                reportRepo.findByRequest_IdAndSentTrue(req.getId())
-                        .isPresent()
+                reportRepo.existsByRequest_IdAndSentTrue(req.getId())
         );
 
         // ==========================================

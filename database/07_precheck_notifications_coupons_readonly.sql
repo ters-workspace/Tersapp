@@ -145,4 +145,6 @@ SET @sql := IF((SELECT COUNT(*) FROM information_schema.tables
 PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
 
 -- 10) وضع SQL (strict يجعل الأخطاء تظهر بدل تحويل القيم بصمت) ونسخة MySQL
-SELECT @@sql_mode AS sql_mode, VERSION() AS mysql_version, @@innodb_large_prefix AS innodb_large_prefix;
+-- innodb_large_prefix أُزيل في MySQL 8.0 (قراءته تفشل بخطأ 1193 على 8/9)، والبادئة الكبيرة مفعّلة دائمًا هناك
+SELECT @@sql_mode AS sql_mode, VERSION() AS mysql_version;
+SHOW VARIABLES WHERE Variable_name = 'innodb_large_prefix';

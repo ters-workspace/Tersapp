@@ -16,9 +16,9 @@ LEFT JOIN information_schema.tables i
        ON i.table_schema = DATABASE() AND i.table_name = t.name
 ORDER BY t.name;
 
-SELECT @@version AS mysql_version, @@sql_mode AS sql_mode,
-       @@innodb_large_prefix AS innodb_large_prefix, @@innodb_default_row_format AS innodb_default_row_format,
-       @@innodb_file_format AS innodb_file_format;
+-- innodb_large_prefix و innodb_file_format أُزيلا في MySQL 8.0 (قراءتهما تفشل بخطأ 1193 على 8/9): تُعرض عبر SHOW VARIABLES فقط إن وُجدا
+SELECT @@version AS mysql_version, @@sql_mode AS sql_mode, @@innodb_default_row_format AS innodb_default_row_format;
+SHOW VARIABLES WHERE Variable_name IN ('innodb_large_prefix', 'innodb_file_format');
 
 -- 1) عدد الصفوف (للمقارنة مع Postcheck)
 SET @sql := IF((SELECT COUNT(*) FROM information_schema.tables

@@ -39,7 +39,10 @@ public interface RequestReportRepository extends JpaRepository<RequestReport,Int
             Integer pricingEmployeeId
     );
 
-    Optional<RequestReport> findByRequest_IdAndSentTrue(
+    // A request can have several sent reports (one per pricing / modification version),
+    // so "was a report sent to the customer?" must be an existence check, not a single-row lookup.
+    // To pick one sent report use findTopByRequest_IdAndSentTrueOrderByVersionDesc.
+    boolean existsByRequest_IdAndSentTrue(
             Integer requestId
     );
 }
