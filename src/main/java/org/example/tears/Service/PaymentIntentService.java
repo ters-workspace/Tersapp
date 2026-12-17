@@ -1558,8 +1558,13 @@ public class PaymentIntentService {
             throw new ApiException("Invalid webhook token");
         }
         String eventType = root.path("type").asText("");
+        if ("webhook_verification".equals(eventType)) {
+            // يصل بعد التحقق من secret_token أعلاه؛ لا يمس أي دفعة أو بيانات
+            verifyMoyasarWebhook(root.path("data"));
+            return;
+        }
         if (!eventType.isEmpty() && !eventType.startsWith("payment_")) {
-            // أحداث غير الدفع (مثل webhook_verification) تُستلم دون معالجة
+            // أحداث غير الدفع الأخرى تُستلم دون معالجة
             log.info("Moyasar webhook event ignored: {}", eventType);
             return;
         }
@@ -1664,6 +1669,57 @@ public class PaymentIntentService {
         PaymentIntent locked = paymentIntentRepository.findByIdForUpdate(intent.getId())
                 .orElseThrow(() -> new ApiException("Payment intent not found"));
         walletService.completeTopup(locked, paymentId, amount);
+    }
+
+    private static final java.util.regex.Pattern WEBHOOK_ID =
+            java.util.regex.Pattern.compile("[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}");
+    private static final java.util.regex.Pattern VERIFICATION_CODE = java.util.regex.Pattern.compile("\\d{4,10}");
+
+    /**
+     * يؤكد الـwebhook لدى Moyasar: POST /v1/webhooks/{webhook_id}/verify بالجسم {"code": verification_code}
+     * وبمفتاح MOYASAR_SECRET_KEY. لا يُعتبر ناجحًا إلا إذا ردّ Moyasar بـ verified=true.
+     * الحدث لا يُعاد إرساله، لذا لا يُرمى خطأ (يُرد 200) ويُسجَّل سبب الفشل فقط دون الرمز أو الأسرار؛
+     * عند الفشل يُطلب رمز جديد من لوحة Moyasar (Resend code).
+     */
+    private void verifyMoyasarWebhook(JsonNode data) {
+        String webhookId = data.path("webhook_id").asText("");
+        String code = data.path("verification_code").asText("");
+        if (!WEBHOOK_ID.matcher(webhookId).matches() || !VERIFICATION_CODE.matcher(code).matches()) {
+            log.warn("Moyasar webhook verification skipped: missing or malformed webhook_id/verification_code");
+            return;
+        }
+        try {
+            HttpHeaders headers = new HttpHeaders();
+            headers.setBasicAuth(secretKey, "");
+            headers.setContentType(MediaType.APPLICATION_JSON);
+            ResponseEntity<Map> response = restTemplate.exchange(
+                    "https://api.moyasar.com/v1/webhooks/" + webhookId + "/verify",
+                    HttpMethod.POST,
+                    new HttpEntity<>(Map.of("code", code), headers),
+                    Map.class
+            );
+            Map<?, ?> body = response.getBody();
+            if (response.getStatusCode().is2xxSuccessful() && body != null
+                    && Boolean.TRUE.equals(body.get("verified"))
+                    && webhookId.equalsIgnoreCase(String.valueOf(body.get("id")))) {
+                log.info("Moyasar webhook {} verified", webhookId);
+            } else {
+                log.warn("Moyasar webhook {} verification not confirmed (status {})",
+                        webhookId, response.getStatusCode().value());
+            }
+        } catch (org.springframework.web.client.HttpStatusCodeException e) {
+            // نوع الخطأ فقط (مثل webhook_verification_invalid/expired/locked)، دون جسم الرد كاملًا
+            String type = null;
+            try {
+                type = objectMapper.readTree(e.getResponseBodyAsString()).path("type").asText(null);
+            } catch (Exception ignored) {
+                // جسم غير JSON
+            }
+            log.warn("Moyasar webhook {} verification rejected: status {} type {}",
+                    webhookId, e.getStatusCode().value(), type);
+        } catch (RuntimeException e) {
+            log.warn("Moyasar webhook {} verification failed: {}", webhookId, e.getClass().getSimpleName());
+        }
     }
 
     /** حالة الدفع لدى Moyasar (لا يُوثق بحالة الإشعار وحدها). */

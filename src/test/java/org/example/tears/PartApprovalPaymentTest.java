@@ -1636,6 +1636,89 @@ class PartApprovalPaymentTest {
     }
 
     // =====================================================================
+    // e10-e14: التحقق من الـwebhook (webhook_verification) عبر Moyasar API
+    // =====================================================================
+
+    private static final String HOOK_ID = "c4bc247d-5288-4673-9b40-39c082ac7fbb";
+    private static final String VERIFY_URL = "https://api.moyasar.com/v1/webhooks/" + HOOK_ID + "/verify";
+
+    private String verificationEvent(String secret, String webhookId, String code) {
+        return "{\"id\":\"7a1f0e3c-5d2b-4c8e-9f61-2b8d4f0a9c13\",\"type\":\"webhook_verification\","
+                + "\"created_at\":\"2026-12-17T10:05:12Z\",\"secret_token\":\"" + secret + "\",\"account_name\":\"Tears\","
+                + "\"data\":{\"webhook_id\":\"" + webhookId + "\",\"verification_code\":\"" + code + "\"}}";
+    }
+
+    @Test
+    @org.junit.jupiter.api.extension.ExtendWith(org.springframework.boot.test.system.OutputCaptureExtension.class)
+    void e10_webhookVerificationCallsMoyasarVerifyWithCodeAndSecretKey(
+            org.springframework.boot.test.system.CapturedOutput output) {
+        when(moyasar.exchange(eq(VERIFY_URL), eq(HttpMethod.POST), any(HttpEntity.class), eq(Map.class)))
+                .thenReturn(ResponseEntity.ok(Map.of("id", HOOK_ID, "verified", true)));
+
+        assertDoesNotThrow(() -> paymentService.handleWebhook(null, verificationEvent("hook-token", HOOK_ID, "482913")));
+
+        @SuppressWarnings("unchecked")
+        org.mockito.ArgumentCaptor<HttpEntity<Map<String, String>>> sent = org.mockito.ArgumentCaptor.forClass(HttpEntity.class);
+        verify(moyasar, times(1)).exchange(eq(VERIFY_URL), eq(HttpMethod.POST), sent.capture(), eq(Map.class));
+        assertEquals(Map.of("code", "482913"), sent.getValue().getBody());
+        String auth = sent.getValue().getHeaders().getFirst("Authorization");
+        assertEquals("Basic " + Base64.getEncoder().encodeToString("sk_test:".getBytes()), auth);
+        // لا استدعاء آخر لـMoyasar (لا قراءة دفعات) ولا محاولات دفع
+        verifyNoMoreInteractions(moyasar);
+        assertTrue(intents.isEmpty());
+        // لا يُسجَّل الرمز ولا السر ولا المفتاح
+        assertTrue(output.getAll().contains("Moyasar webhook " + HOOK_ID + " verified"));
+        assertFalse(output.getAll().contains("482913"));
+        assertFalse(output.getAll().contains("hook-token"));
+        assertFalse(output.getAll().contains("sk_test"));
+    }
+
+    @Test
+    void e11_webhookVerificationWithWrongSecretIsRejectedWithoutCallingMoyasar() {
+        assertThrows(ApiException.class,
+                () -> paymentService.handleWebhook(null, verificationEvent("nope", HOOK_ID, "482913")));
+        verifyNoInteractions(moyasar);
+    }
+
+    @Test
+    @org.junit.jupiter.api.extension.ExtendWith(org.springframework.boot.test.system.OutputCaptureExtension.class)
+    void e12_moyasarRejectingTheCodeIsNotTreatedAsVerified(org.springframework.boot.test.system.CapturedOutput output) {
+        when(moyasar.exchange(eq(VERIFY_URL), eq(HttpMethod.POST), any(HttpEntity.class), eq(Map.class)))
+                .thenThrow(org.springframework.web.client.HttpClientErrorException.create(
+                        org.springframework.http.HttpStatus.BAD_REQUEST, "Bad Request", null,
+                        "{\"type\":\"webhook_verification_invalid\",\"message\":\"Invalid code\"}".getBytes(), null));
+
+        assertDoesNotThrow(() -> paymentService.handleWebhook(null, verificationEvent("hook-token", HOOK_ID, "111111")));
+
+        assertTrue(output.getAll().contains("verification rejected: status 400 type webhook_verification_invalid"));
+        assertFalse(output.getAll().contains(HOOK_ID + " verified"));
+        assertFalse(output.getAll().contains("111111"));
+        verify(moyasar, times(1)).exchange(eq(VERIFY_URL), eq(HttpMethod.POST), any(HttpEntity.class), eq(Map.class));
+        verifyNoMoreInteractions(moyasar);
+        assertTrue(intents.isEmpty());
+    }
+
+    @Test
+    @org.junit.jupiter.api.extension.ExtendWith(org.springframework.boot.test.system.OutputCaptureExtension.class)
+    void e13_moyasarReplyWithoutVerifiedTrueIsNotTreatedAsVerified(org.springframework.boot.test.system.CapturedOutput output) {
+        when(moyasar.exchange(eq(VERIFY_URL), eq(HttpMethod.POST), any(HttpEntity.class), eq(Map.class)))
+                .thenReturn(ResponseEntity.ok(Map.of("id", HOOK_ID, "verified", false)));
+
+        paymentService.handleWebhook(null, verificationEvent("hook-token", HOOK_ID, "482913"));
+
+        assertTrue(output.getAll().contains("verification not confirmed"));
+        assertFalse(output.getAll().contains(HOOK_ID + " verified"));
+    }
+
+    @Test
+    void e14_malformedWebhookIdOrCodeNeverReachesMoyasar() {
+        paymentService.handleWebhook(null, verificationEvent("hook-token", "../payments/x", "482913"));
+        paymentService.handleWebhook(null, verificationEvent("hook-token", HOOK_ID, "48a913"));
+        paymentService.handleWebhook(null, "{\"type\":\"webhook_verification\",\"secret_token\":\"hook-token\"}");
+        verifyNoInteractions(moyasar);
+    }
+
+    // =====================================================================
     // x01-x04: القرار الأول — محاولة الدفعة النهائية المنتهية (من الـEndpoint)
     // =====================================================================
 
